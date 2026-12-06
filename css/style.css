@@ -113,6 +113,14 @@ body {
     padding: 0.5rem 1rem !important;
     transition: var(--transition);
     position: relative;
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    .navbar-nav .nav-link {
+        margin: 0 0.2rem;
+        padding: 0.5rem 0.75rem !important;
+    }
 }
 
 .navbar-nav .nav-link::after {
