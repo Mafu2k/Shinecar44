@@ -85,7 +85,7 @@
 
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/cookieconsent.css">
-    <link rel="stylesheet" href="css/style.css?v=1.11">
+    <link rel="stylesheet" href="css/style.css?v=1.12">
     <link rel="stylesheet" href="fontawesome/css/all.min.css">
 </head>
 
@@ -167,17 +167,44 @@
     <section id="promotions" class="promotions-section">
         <div class="container">
             <div class="section-header text-center">
-                <span class="section-subtitle">Aktualne promocje</span>
+                <span class="section-subtitle">Aktualna oferta</span>
                 <h2 class="section-title">Specjalne oferty</h2>
                 <p class="section-description">
-                    Sprawdź nasze bieżące promocje i zaoszczędź na usługach detailingowych
+                    Szukasz prezentu dla kogoś, kto dba o swoje auto? Podaruj voucher na detailing.
                 </p>
             </div>
-            <div id="promotionsContainer" class="promotions-grid">
-                <div class="no-promotions" style="text-align: center; padding: 3rem; color: #6c757d;">
-                    <i class="fas fa-tag" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                    <p>Brak aktualnych promocji. Wróć wkrótce!</p>
+            <div class="offer-card">
+                <div class="offer-media">
+                    <img src="zdjecia/voucher-okladka.webp" width="1000" height="933" loading="lazy"
+                        alt="Voucher podarunkowy SHINE CAR 44 — okładka">
                 </div>
+                <div class="offer-content">
+                    <span class="offer-badge"><i class="fas fa-gift"></i> Pomysł na prezent</span>
+                    <h3 class="offer-title">Voucher podarunkowy</h3>
+                    <p class="offer-text">
+                        Podaruj bliskiej osobie profesjonalny detailing jej auta. Voucher wystawiamy na wybraną
+                        usługę lub określoną kwotę, w formie eleganckiej, drukowanej karty.
+                    </p>
+                    <ul class="offer-list">
+                        <li><i class="fas fa-check"></i> Na wybraną usługę lub kwotę</li>
+                        <li><i class="fas fa-check"></i> Drukowana, składana karta — gotowa do wręczenia</li>
+                        <li><i class="fas fa-check"></i> Realizacja po umówieniu wizyty telefonicznie lub mailowo</li>
+                    </ul>
+                    <div class="offer-actions">
+                        <a href="#contact" class="btn btn-primary" data-offer-message="Dzień dobry, chcę zamówić voucher podarunkowy.">
+                            <i class="fas fa-gift"></i> Zamów voucher
+                        </a>
+                        <a href="tel:+48537897951" class="btn offer-btn-outline"><i class="fas fa-phone"></i> Zadzwoń</a>
+                    </div>
+                    <p class="offer-note">Voucher nie podlega wymianie na gotówkę ani zwrotowi środków.</p>
+                </div>
+                <figure class="offer-inside">
+                    <a href="zdjecia/voucher-srodek.webp" target="_blank" rel="noopener" aria-label="Powiększ zdjęcie wnętrza vouchera">
+                        <img src="zdjecia/voucher-srodek.webp" width="1800" height="777" loading="lazy"
+                            alt="Wnętrze vouchera podarunkowego SHINE CAR 44">
+                    </a>
+                    <figcaption>Wnętrze vouchera: numer, data ważności, imię i nazwisko oraz nazwa usługi lub kwota.</figcaption>
+                </figure>
             </div>
         </div>
     </section>
@@ -849,7 +876,7 @@
     </button>
 
     <script src="js/bootstrap.bundle.min.js"></script>
-    <script src="js/main.js?v=1.10"></script>
+    <script src="js/main.js?v=1.12"></script>
     <script src="js/cookieconsent.umd.js"></script>
     <script src="js/cookie-init.js?v=1.0.38"></script>
 

@@ -434,49 +434,23 @@
         });
     });
 
-    function loadPromotions() {
-        const promotions = JSON.parse(localStorage.getItem('promotions') || '[]');
-        const container = document.getElementById('promotionsContainer');
-
-        if (!container) return;
-
-        if (promotions.length === 0) {
-            container.innerHTML = `
-                <div class="no-promotions" style="text-align: center; padding: 3rem; color: #6c757d;">
-                    <i class="fas fa-tag" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                    <p>Brak aktualnych promocji. Wróć wkrótce!</p>
-                </div>
-            `;
-            return;
-        }
-
-        container.innerHTML = promotions.map(promo => `
-            <div class="promotion-card">
-                ${promo.badge ? `<div class="promotion-badge">${promo.badge}</div>` : ''}
-                <img src="${promo.image}" alt="${promo.title}" class="promotion-image">
-                <div class="promotion-content">
-                    <h3 class="promotion-title">${promo.title}</h3>
-                    <p class="promotion-description">${promo.description}</p>
-                    <div class="promotion-footer">
-                        <div class="promotion-price">
-                            ${promo.oldPrice ? `<span class="promotion-old-price">${promo.oldPrice} zł</span>` : ''}
-                            <span class="promotion-new-price">${promo.newPrice} zł</span>
-                        </div>
-                        <a href="#contact" class="promotion-btn">Kontakt</a>
-                    </div>
-                </div>
-            </div>
-        `).join('');
-    }
-
     window.addEventListener('load', function () {
         document.body.style.opacity = '0';
         setTimeout(() => {
             document.body.style.transition = 'opacity 0.5s ease';
             document.body.style.opacity = '1';
         }, 100);
+    });
 
-        loadPromotions();
+    // „Zamów voucher” — wpisuje gotową treść do formularza kontaktowego (jeśli jest pusty)
+    // i przewija prosto do formularza, tak jak przycisk wyceny w kalkulatorze.
+    document.querySelectorAll('[data-offer-message]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const message = document.getElementById('cfMessage');
+            if (message && !message.value.trim()) message.value = this.dataset.offerMessage;
+            const form = document.getElementById('contactForm');
+            if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
     });
 
     const sections = document.querySelectorAll('section[id]');
