@@ -26,22 +26,22 @@
 
     const SERVICES = {
         'svc-komplet':           { name: 'Komplet',               min: 250,  max: 350,  sizeBased: true, desc: 'Odświeżenie wnętrza i mycie podstawowe nadwozia w jednym pakiecie. Cena zależna od rozmiaru auta.' },
-        'svc-odswiezenie':       { name: 'Odświeżenie',           min: 150,  max: 200,  desc: 'Odkurzanie, przetarcie plastików, mycie szyb i kokpitu — wnętrze schludne i świeże.' },
+        'svc-odswiezenie':       { name: 'Odświeżenie',           min: 150,  max: 200,  desc: 'Odkurzanie, przetarcie plastików, mycie szyb i kokpitu. Wnętrze schludne i świeże.' },
         'svc-premium':           { name: 'Premium',               min: 250,  max: 600,  desc: 'Dogłębne czyszczenie całego wnętrza: detale, szczeliny, plastiki, podsufitka i dezynfekcja.' },
         'svc-pranie-podstawowe': { name: 'Pranie podstawowe',     min: 250,  max: 400,  desc: 'Pranie ekstrakcyjne foteli lub dywaników w wybranych strefach.' },
-        'svc-pranie-pelne':      { name: 'Pranie pełne',          min: 450,  max: 1200, desc: 'Pranie ekstrakcyjne całej tapicerki, dywanów i boczków — usuwa plamy i zapachy.' },
+        'svc-pranie-pelne':      { name: 'Pranie pełne',          min: 450,  max: 1200, desc: 'Pranie ekstrakcyjne całej tapicerki, dywanów i boczków. Usuwa plamy i zapachy.' },
         'svc-czyszczenie-skor':  { name: 'Czyszczenie skór',      min: 150,  max: 550,  desc: 'Czyszczenie i pielęgnacja tapicerki skórzanej dedykowanymi preparatami.' },
         'svc-mycie-podstawowe':  { name: 'Mycie podstawowe',      min: 100,  max: 200,  desc: 'Bezpieczne mycie ręczne nadwozia, felg i szyb wraz z osuszeniem.' },
         'svc-mycie-premium':     { name: 'Mycie premium',         min: 250,  max: 600,  desc: 'Mycie detailingowe z dekontaminacją wstępną i woskiem w sprayu.' },
-        'svc-dekontaminacja':    { name: 'Dekontaminacja lakieru', min: 350, max: 800,  desc: 'Usunięcie zanieczyszczeń wżartych w lakier (smoła, opad, glinkowanie) — baza pod korektę i powłoki.' },
+        'svc-dekontaminacja':    { name: 'Dekontaminacja lakieru', min: 350, max: 800,  desc: 'Usunięcie zanieczyszczeń wżartych w lakier (smoła, opad, glinkowanie). Baza pod korektę i powłoki.' },
         'svc-felgi':             { name: 'Felgi +',               min: 100,  max: 250,  desc: 'Dokładne czyszczenie felg z wewnętrznej strony i ich zabezpieczenie.' },
-        'svc-pol-1step':         { name: 'Polerowanie 1-step',    min: 400,  max: 800,  desc: 'Jednoetapowa korekta lakieru — redukcja drobnych rys i matu, wyraźna poprawa połysku.' },
-        'svc-pol-2step':         { name: 'Polerowanie 2-step',    min: 850,  max: 1300, desc: 'Dwuetapowa korekta — usunięcie głębszych rys i hologramów, mocny efekt lustra.' },
+        'svc-pol-1step':         { name: 'Polerowanie 1-step',    min: 400,  max: 800,  desc: 'Jednoetapowa korekta lakieru. Redukcja drobnych rys i matu, wyraźna poprawa połysku.' },
+        'svc-pol-2step':         { name: 'Polerowanie 2-step',    min: 850,  max: 1300, desc: 'Dwuetapowa korekta. Usunięcie głębszych rys i hologramów, mocny efekt lustra.' },
         'svc-pelna-korekta':     { name: 'Pełna korekta',         min: 900,  max: 2000, desc: 'Wieloetapowa korekta przywracająca maksymalny połysk; w pakiecie renowacja reflektorów.' },
         'svc-wosk':              { name: 'Wosk',                  min: 150,  max: 350,  desc: 'Naturalny lub syntetyczny wosk dający połysk i kilkumiesięczną ochronę.' },
-        'svc-powloka-15':        { name: 'Powłoka 1,5-roczna',    min: 200,  max: 600,  minBySize: { maly: 200, sredni: 350, duzy: 500 }, desc: 'Powłoka ceramiczna z ochroną ok. 1,5 roku — efekt hydrofobowy i głębia lakieru.' },
-        'svc-powloka-3':         { name: 'Powłoka 3-letnia',      min: 500,  max: 750,  desc: 'Powłoka ceramiczna z ochroną do 3 lat — trwała hydrofobowość i twardość.' },
-        'svc-powloka-5':         { name: 'Powłoka 5-letnia',      min: 600,  max: 900,  desc: 'Powłoka ceramiczna z ochroną do 5 lat — najwyższa trwałość i odporność.' },
+        'svc-powloka-15':        { name: 'Powłoka 1,5-roczna',    min: 200,  max: 600,  minBySize: { maly: 200, sredni: 350, duzy: 500 }, desc: 'Powłoka ceramiczna z ochroną ok. 1,5 roku. Efekt hydrofobowy i głębia lakieru.' },
+        'svc-powloka-3':         { name: 'Powłoka 3-letnia',      min: 500,  max: 750,  desc: 'Powłoka ceramiczna z ochroną do 3 lat. Trwała hydrofobowość i twardość.' },
+        'svc-powloka-5':         { name: 'Powłoka 5-letnia',      min: 600,  max: 900,  desc: 'Powłoka ceramiczna z ochroną do 5 lat. Najwyższa trwałość i odporność.' },
         'svc-ppf':               { name: 'Folia PPF',             min: 0,    max: 0, individual: true, desc: 'Bezbarwna folia ochronna chroniąca lakier przed odpryskami i rysami.' },
         'svc-folia-winyl':       { name: 'Folia winylowa',        min: 0,    max: 0, individual: true, desc: 'Zmiana koloru auta lub dechroming folią winylową.' },
     };
@@ -72,7 +72,7 @@
     }
 
     function formatRange(min, max) {
-        return min === max ? `${min} zł` : `${min}–${max} zł`;
+        return min === max ? `${min} zł` : `${min}-${max} zł`;
     }
 
     function priceLabel(id) {
@@ -230,7 +230,7 @@
         const checked = Object.keys(SERVICES).filter(id => isChecked(id));
 
         if (checked.length === 0) {
-            totalEl.textContent = '— zł';
+            totalEl.textContent = '0 zł';
             return;
         }
 
@@ -238,7 +238,7 @@
         const hasIndividual = checked.some(id => SERVICES[id].individual);
 
         // Wycena = dokładna suma cen pozycji widocznych w podsumowaniu
-        // (już przeliczonych pod rozmiar auta) — bez mnożnika końcowego.
+        // (już przeliczonych pod rozmiar auta), bez mnożnika końcowego.
         let totalMin = 0, totalMax = 0;
         priced.forEach(id => {
             const p = adjustedPrice(id);
@@ -442,7 +442,7 @@
         }, 100);
     });
 
-    // „Zamów voucher” — wpisuje gotową treść do formularza kontaktowego (jeśli jest pusty)
+    // Przycisk „Zamów voucher” wpisuje gotową treść do formularza kontaktowego (jeśli jest pusty)
     // i przewija prosto do formularza, tak jak przycisk wyceny w kalkulatorze.
     document.querySelectorAll('[data-offer-message]').forEach(btn => {
         btn.addEventListener('click', function () {
@@ -616,7 +616,7 @@
                 const data = await response.json().catch(() => ({}));
 
                 if (response.ok && data.success) {
-                    setStatus('Dziękujemy! Wiadomość wysłana — odezwiemy się wkrótce.', 'success');
+                    setStatus('Dziękujemy! Wiadomość wysłana, odezwiemy się wkrótce.', 'success');
                     contactForm.reset();
                     clearQuote();
                 } else {
