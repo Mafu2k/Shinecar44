@@ -1,0 +1,265 @@
+{
+  "docs": [
+    {
+      "id": 2,
+      "_order": "a1",
+      "tytul": "Rabat -20% na pranie tapicerki – do niedzieli!",
+      "adres": "rabat-20-na-pranie-tapicerki-do-niedzieli",
+      "zajawka": "Pranie foteli i kanapy taniej o 20% do końca tygodnia.",
+      "opis": null,
+      "opisHtml": "<p>Pranie <strong>całej</strong> tapicerki.<script>alert(1)</script></p><p><img src=x onerror=\"alert(2)\"><a href=\"javascript:alert(3)\">kliknij</a> <a href=\"https://shinecar44.pl/uslugi\" target=\"_blank\" onclick=\"x()\">usługi</a> <a href=\"tel:+48537897951\">zadzwoń</a> <a href=\"/kontakt\">kontakt</a> <a href=\"//zly.example/x\">obcy</a></p><ul><li>fotele</li></ul>",
+      "zdjecie": {
+        "id": 1,
+        "alt": "Okładka vouchera podarunkowego SHINE CAR 44",
+        "updatedAt": "2026-12-21T14:15:25.119Z",
+        "createdAt": "2026-12-21T14:15:25.118Z",
+        "deletedAt": null,
+        "url": "/api/media/file/voucher-okladka-6.webp",
+        "thumbnailURL": null,
+        "filename": "voucher-okladka-6.webp",
+        "mimeType": "image/webp",
+        "filesize": 30536,
+        "width": 1000,
+        "height": 933,
+        "focalX": 50,
+        "focalY": 50,
+        "sizes": {
+          "w480": {
+            "url": "/api/media/file/voucher-okladka-6-480x448.webp",
+            "width": 480,
+            "height": 448,
+            "mimeType": "image/webp",
+            "filesize": 11820,
+            "filename": "voucher-okladka-6-480x448.webp"
+          },
+          "w800": {
+            "url": "/api/media/file/voucher-okladka-6-800x746.webp",
+            "width": 800,
+            "height": 746,
+            "mimeType": "image/webp",
+            "filesize": 22108,
+            "filename": "voucher-okladka-6-800x746.webp"
+          },
+          "w1200": {
+            "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+            "width": 1000,
+            "height": 933,
+            "mimeType": "image/webp",
+            "filesize": 29140,
+            "filename": "voucher-okladka-6-1000x933.webp"
+          },
+          "w1600": {
+            "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+            "width": 1000,
+            "height": 933,
+            "mimeType": "image/webp",
+            "filesize": 29140,
+            "filename": "voucher-okladka-6-1000x933.webp"
+          },
+          "w2400": {
+            "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+            "width": 1000,
+            "height": 933,
+            "mimeType": "image/webp",
+            "filesize": 29140,
+            "filename": "voucher-okladka-6-1000x933.webp"
+          }
+        }
+      },
+      "galeria": [
+        {
+          "id": 1,
+          "alt": "Okładka vouchera podarunkowego SHINE CAR 44",
+          "updatedAt": "2026-12-21T14:15:25.119Z",
+          "createdAt": "2026-12-21T14:15:25.118Z",
+          "deletedAt": null,
+          "url": "/api/media/file/voucher-okladka-6.webp",
+          "thumbnailURL": null,
+          "filename": "voucher-okladka-6.webp",
+          "mimeType": "image/webp",
+          "filesize": 30536,
+          "width": 1000,
+          "height": 933,
+          "focalX": 50,
+          "focalY": 50,
+          "sizes": {
+            "w480": {
+              "url": "/api/media/file/voucher-okladka-6-480x448.webp",
+              "width": 480,
+              "height": 448,
+              "mimeType": "image/webp",
+              "filesize": 11820,
+              "filename": "voucher-okladka-6-480x448.webp"
+            },
+            "w800": {
+              "url": "/api/media/file/voucher-okladka-6-800x746.webp",
+              "width": 800,
+              "height": 746,
+              "mimeType": "image/webp",
+              "filesize": 22108,
+              "filename": "voucher-okladka-6-800x746.webp"
+            },
+            "w1200": {
+              "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+              "width": 1000,
+              "height": 933,
+              "mimeType": "image/webp",
+              "filesize": 29140,
+              "filename": "voucher-okladka-6-1000x933.webp"
+            },
+            "w1600": {
+              "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+              "width": 1000,
+              "height": 933,
+              "mimeType": "image/webp",
+              "filesize": 29140,
+              "filename": "voucher-okladka-6-1000x933.webp"
+            },
+            "w2400": {
+              "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+              "width": 1000,
+              "height": 933,
+              "mimeType": "image/webp",
+              "filesize": 29140,
+              "filename": "voucher-okladka-6-1000x933.webp"
+            }
+          }
+        },
+        99
+      ],
+      "etykieta": "Tylko w grudniu",
+      "cena": {
+        "rodzaj": "procent",
+        "procent": 20,
+        "kwota": null,
+        "bylo": null,
+        "jest": null
+      },
+      "usluga": "czyszczenie-wnetrza",
+      "warunki": "Nie łączy się z innymi promocjami.",
+      "przycisk": {
+        "rodzaj": "formularz",
+        "wiadomosc": "Chcę skorzystać z oferty -20% na tapicerkę",
+        "url": null,
+        "etykieta": null
+      },
+      "od": "2026-12-21T07:00:00.000Z",
+      "do": "2026-12-27T22:59:00.000Z",
+      "naGlownej": true,
+      "seo": {
+        "tytul": "Pranie tapicerki -20%",
+        "opis": null,
+        "obrazek": {
+          "id": 1,
+          "alt": "Okładka vouchera podarunkowego SHINE CAR 44",
+          "updatedAt": "2026-12-21T14:15:25.119Z",
+          "createdAt": "2026-12-21T14:15:25.118Z",
+          "deletedAt": null,
+          "url": "/api/media/file/voucher-okladka-6.webp",
+          "thumbnailURL": null,
+          "filename": "voucher-okladka-6.webp",
+          "mimeType": "image/webp",
+          "filesize": 30536,
+          "width": 1000,
+          "height": 933,
+          "focalX": 50,
+          "focalY": 50,
+          "sizes": {
+            "w480": {
+              "url": "/api/media/file/voucher-okladka-6-480x448.webp",
+              "width": 480,
+              "height": 448,
+              "mimeType": "image/webp",
+              "filesize": 11820,
+              "filename": "voucher-okladka-6-480x448.webp"
+            },
+            "w800": {
+              "url": "/api/media/file/voucher-okladka-6-800x746.webp",
+              "width": 800,
+              "height": 746,
+              "mimeType": "image/webp",
+              "filesize": 22108,
+              "filename": "voucher-okladka-6-800x746.webp"
+            },
+            "w1200": {
+              "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+              "width": 1000,
+              "height": 933,
+              "mimeType": "image/webp",
+              "filesize": 29140,
+              "filename": "voucher-okladka-6-1000x933.webp"
+            },
+            "w1600": {
+              "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+              "width": 1000,
+              "height": 933,
+              "mimeType": "image/webp",
+              "filesize": 29140,
+              "filename": "voucher-okladka-6-1000x933.webp"
+            },
+            "w2400": {
+              "url": "/api/media/file/voucher-okladka-6-1000x933.webp",
+              "width": 1000,
+              "height": 933,
+              "mimeType": "image/webp",
+              "filesize": 29140,
+              "filename": "voucher-okladka-6-1000x933.webp"
+            }
+          }
+        }
+      },
+      "updatedAt": "2026-12-21T14:15:25.147Z",
+      "createdAt": "2026-12-21T14:15:25.146Z",
+      "deletedAt": null,
+      "_status": "published"
+    },
+    {
+      "id": 3,
+      "_order": "a2",
+      "tytul": "Oferta bez zdjęcia",
+      "adres": "oferta-bez-zdjecia",
+      "zajawka": "Szukasz prezentu dla kogoś, kto dba o swoje auto? Podaruj voucher na detailing.",
+      "opis": null,
+      "opisHtml": "",
+      "zdjecie": null,
+      "galeria": [],
+      "etykieta": null,
+      "cena": {
+        "rodzaj": "brak",
+        "procent": null,
+        "kwota": null,
+        "bylo": null,
+        "jest": null
+      },
+      "usluga": null,
+      "warunki": null,
+      "przycisk": {
+        "rodzaj": "telefon",
+        "wiadomosc": null,
+        "url": null,
+        "etykieta": null
+      },
+      "od": null,
+      "do": null,
+      "naGlownej": false,
+      "seo": {
+        "tytul": null,
+        "opis": null,
+        "obrazek": null
+      },
+      "updatedAt": "2026-12-21T14:15:25.147Z",
+      "createdAt": "2026-12-21T14:15:25.146Z",
+      "deletedAt": null,
+      "_status": "published"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 2,
+  "totalPages": 1
+}

@@ -1,0 +1,55 @@
+{
+  "name": "shinecar44-panel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "scripts": {
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --port 3100",
+    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "vercel-build": "npm run migrate && npm run build",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start --port 3100",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed.ts",
+    "kopia:odszyfruj": "node --no-warnings --env-file-if-exists=.env scripts/odszyfruj-kopie.mjs",
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "migrate": "cross-env NODE_OPTIONS=--no-deprecation TOTP_DISABLED= payload migrate",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation TOTP_DISABLED= BLOB_READ_WRITE_TOKEN= payload migrate:create",
+    "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation TOTP_DISABLED= payload migrate:status",
+    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation TOTP_DISABLED= payload generate:types",
+    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation TOTP_DISABLED= payload generate:importmap"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-vercel-blob": "3.97.0",
+    "@payloadcms/translations": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "@vercel/blob": "2.3.1",
+    "@zxcvbn-ts/core": "4.3.0",
+    "@zxcvbn-ts/language-common": "4.2.0",
+    "@zxcvbn-ts/language-pl": "4.1.2",
+    "cross-env": "^7.0.3",
+    "file-type": "21.3.4",
+    "graphql": "^16.8.1",
+    "next": "16.5.1",
+    "payload": "3.97.0",
+    "payload-totp": "3.0.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "pg": "^8.23.1",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

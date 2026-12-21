@@ -14,3 +14,14 @@ npm-debug.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# panel (cms/)
+cms/node_modules/
+cms/.next/
+cms/media/
+cms/kopie/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

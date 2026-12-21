@@ -36,7 +36,7 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ${
+      className={`fixed inset-x-0 top-[var(--bar-h,0px)] z-40 transition-[background-color,box-shadow] duration-300 ${
         scrolled || open ? "bg-ink/95 shadow-[0_1px_0_rgb(255_255_255/0.08)]" : "bg-linear-to-b from-ink/80 to-transparent"
       }`}
     >
@@ -83,7 +83,7 @@ export function Header() {
         id="menu-mobilne"
         aria-label="Menu mobilne"
         hidden={!open}
-        className="h-[calc(100dvh-4.5rem)] overflow-y-auto bg-ink px-5 pb-10 lg:hidden"
+        className="h-[calc(100dvh-4.5rem-var(--bar-h,0px))] overflow-y-auto bg-ink px-5 pb-10 lg:hidden"
       >
         <ul className="border-t border-white/10">
           {NAV.map((item) => (

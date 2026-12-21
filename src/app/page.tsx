@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { SITE } from "@/data/site";
 import { ABOUT } from "@/content/about";
@@ -7,6 +9,8 @@ import { GALLERY } from "@/content/gallery";
 import { VOUCHER } from "@/content/voucher";
 import { SHOP } from "@/content/shop";
 import { pageMetadata } from "@/lib/seo";
+import { getActiveOffers } from "@/lib/cms/offers";
+import { OfferGrid } from "@/components/offers/OfferGrid";
 import { ServiceIndex } from "@/components/services/ServiceIndex";
 import { ShopTeaser } from "@/components/services/ShopTeaser";
 import { Reviews } from "@/components/reviews/Reviews";
@@ -21,10 +25,33 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
 });
 
+async function FeaturedOffers() {
+  await connection();
+  const now = new Date();
+  const offers = (await getActiveOffers(now)).filter((offer) => offer.featured).slice(0, 3);
+  if (offers.length === 0) return null;
+
+  return (
+    <section aria-labelledby="oferty-tytul" className="bg-void py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <h2 id="oferty-tytul" className="display text-4xl md:text-6xl">Oferty specjalne</h2>
+          <Link href="/oferty" className="inline-flex items-center gap-2 font-semibold text-mist hover:text-white">
+            Wszystkie oferty <IconArrow />
+          </Link>
+        </div>
+        <div className="mt-12">
+          <OfferGrid offers={offers} now={now} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <>
-      <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-void">
+      <section className="relative isolate flex min-h-[calc(100svh-var(--bar-h,0px))] flex-col justify-end overflow-hidden bg-void">
         <Image
           src="/zdjecia/polerki-hero.webp"
           alt="Dwie polerki rotacyjne w czerwonym świetle studia SHINE CAR 44"
@@ -78,6 +105,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <FeaturedOffers />
+      </Suspense>
 
       <section aria-labelledby="pasja-tytul" className="surface-wall overflow-hidden">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-2 md:items-center md:px-8 md:py-28">

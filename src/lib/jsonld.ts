@@ -1,6 +1,7 @@
 import { SITE } from "@/data/site";
 import { servicesOnPage, type ServicePage } from "@/content/service-pages";
 import { priceSpanAcrossSizes } from "@/lib/pricing";
+import type { Offer } from "@/lib/cms/offers";
 
 const BUSINESS_ID = `${SITE.url}/#firma`;
 
@@ -79,6 +80,23 @@ export function serviceJsonLd(page: ServicePage): object {
         };
       }),
     },
+  };
+}
+
+const absoluteImage = (url: string) => (url.startsWith("/") && !url.startsWith("//") ? absolute(url) : url);
+
+export function offerJsonLd(offer: Offer): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Offer",
+    name: offer.title,
+    description: offer.seo.description ?? offer.teaser,
+    url: absolute(`/oferty/${offer.slug}`),
+    image: absoluteImage(offer.image.url),
+    seller: { "@type": "LocalBusiness", "@id": BUSINESS_ID, name: SITE.name, url: `${SITE.url}/` },
+    ...(offer.startsAt ? { validFrom: offer.startsAt } : {}),
+    ...(offer.endsAt ? { validThrough: offer.endsAt } : {}),
+    ...(offer.price.kind === "bylo-jest" ? { price: String(offer.price.after), priceCurrency: "PLN" } : {}),
   };
 }
 

@@ -14,6 +14,8 @@ import { FaqList } from "@/components/services/FaqList";
 import { ShopTeaser } from "@/components/services/ShopTeaser";
 import { IconArrow, IconCheck, IconPhone } from "@/components/icons";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return SERVICE_PAGES.map((p) => ({ slug: p.slug }));
 }

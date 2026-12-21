@@ -39,7 +39,7 @@ export default function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
 
       <section className="surface-wall py-14 md:py-20">
         <div className="mx-auto grid max-w-7xl gap-14 px-5 md:px-8 lg:grid-cols-[1.2fr_1fr]">
-          <div id="formularz" className="scroll-mt-28">
+          <div id="formularz" className="scroll-mt-[calc(7rem+var(--bar-h,0px))]">
             <h2 className="display text-3xl md:text-4xl">Napisz do nas</h2>
             <div className="mt-8">
               <Suspense fallback={null}>

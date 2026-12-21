@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { SITE } from "@/data/site";
+import { AnnouncementBars } from "@/components/bars/AnnouncementBars";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
@@ -13,7 +14,6 @@ import { JsonLd } from "@/components/JsonLd";
 import { localBusinessJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import "./globals.css";
 
-// Preview and local builds would otherwise pollute the studio's real GTM and Cloudflare statistics.
 const analyticsEnabled = process.env.VERCEL_ENV === "production";
 
 const archivo = Archivo({
@@ -63,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Przejdź do treści
         </a>
+        <AnnouncementBars />
         <Header />
         <main id="tresc">{children}</main>
         <Footer />

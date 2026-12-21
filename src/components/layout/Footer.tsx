@@ -56,6 +56,7 @@ export function Footer() {
           <h2 className="heading text-sm uppercase tracking-[0.08em] text-white">Na skróty</h2>
           <ul className="mt-4 space-y-2.5 text-[0.95rem]">
             <li><Link href="/kalkulator" className="hover:text-white hover:underline">Cennik i kalkulator</Link></li>
+            <li><Link href="/oferty" className="hover:text-white hover:underline">Oferty</Link></li>
             <li><Link href="/realizacje" className="hover:text-white hover:underline">Realizacje</Link></li>
             <li><Link href="/voucher" className="hover:text-white hover:underline">Voucher podarunkowy</Link></li>
             <li><Link href="/o-nas" className="hover:text-white hover:underline">O nas</Link></li>

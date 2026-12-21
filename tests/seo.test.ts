@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { servicePage } from "@/content/service-pages";
@@ -6,18 +6,36 @@ import {
   breadcrumbJsonLd,
   faqJsonLd,
   localBusinessJsonLd,
+  offerJsonLd,
   serializeJsonLd,
   serviceJsonLd,
 } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
+import { FALLBACK_OFFERS, type Offer } from "@/lib/cms/offers";
+
+vi.mock("next/cache", () => ({ cacheTag: () => {}, cacheLife: () => {} }));
+
+const offer = (overrides: Partial<Offer>): Offer => ({ ...structuredClone(FALLBACK_OFFERS[0]!), ...overrides });
 
 describe("sitemap and robots", () => {
-  it("lists every static route and service page with absolute urls", () => {
-    const urls = sitemap().map((e) => e.url);
-    expect(urls).toHaveLength(15);
+  beforeEach(() => {
+    vi.stubEnv("CMS_URL", "");
+    vi.stubEnv("CMS_API_KEY", "");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lists every static route, service page and active offer with absolute urls", async () => {
+    const urls = (await sitemap()).map((e) => e.url);
+    expect(urls).toHaveLength(17);
     expect(urls).toContain("https://shinecar44.pl/");
     expect(urls).toContain("https://shinecar44.pl/uslugi/korekta-lakieru");
     for (const url of urls) expect(url.startsWith("https://shinecar44.pl/")).toBe(true);
+  });
+
+  it("lists the offers catalog and the fallback voucher offer", async () => {
+    const urls = (await sitemap()).map((e) => e.url);
+    expect(urls).toContain("https://shinecar44.pl/oferty");
+    expect(urls).toContain("https://shinecar44.pl/oferty/voucher-podarunkowy");
   });
 
   it("allows crawling, blocks the api and points to the sitemap", () => {
@@ -63,6 +81,44 @@ describe("json-ld", () => {
     expect(crumbs.itemListElement[1]).toMatchObject({ position: 2, item: "https://shinecar44.pl/uslugi" });
     const faq = faqJsonLd(korekta.faq) as { mainEntity: unknown[] };
     expect(faq.mainEntity).toHaveLength(korekta.faq.length);
+  });
+
+  it("prices a before/after offer and ends it at endsAt", () => {
+    const data = offerJsonLd(
+      offer({
+        slug: "korekta-taniej",
+        price: { kind: "bylo-jest", before: 400, after: 320 },
+        startsAt: "2026-12-21T07:00:00.000Z",
+        endsAt: "2026-12-27T22:59:00.000Z",
+      }),
+    ) as Record<string, unknown>;
+    expect(data).toMatchObject({
+      "@type": "Offer",
+      url: "https://shinecar44.pl/oferty/korekta-taniej",
+      price: "320",
+      priceCurrency: "PLN",
+      validFrom: "2026-12-21T07:00:00.000Z",
+      validThrough: "2026-12-27T22:59:00.000Z",
+    });
+  });
+
+  it("leaves a permanent offer without validThrough", () => {
+    const data = offerJsonLd(offer({ endsAt: null })) as Record<string, unknown>;
+    expect(data).not.toHaveProperty("validThrough");
+    expect(data).not.toHaveProperty("validFrom");
+  });
+
+  it("does not treat a discount amount as a price", () => {
+    const data = offerJsonLd(offer({ price: { kind: "kwota", amount: 100 } })) as Record<string, unknown>;
+    expect(data).not.toHaveProperty("price");
+    expect(data).not.toHaveProperty("priceCurrency");
+  });
+
+  it("names the offer, points to the business and makes the image absolute", () => {
+    const data = offerJsonLd(offer({})) as { name: string; image: string; seller: Record<string, unknown> };
+    expect(data.name).toBe("Voucher podarunkowy");
+    expect(data.image).toBe("https://shinecar44.pl/zdjecia/voucher-okladka.webp");
+    expect(data.seller).toMatchObject({ "@type": "LocalBusiness", "@id": "https://shinecar44.pl/#firma", name: "SHINE CAR 44" });
   });
 
   it("serializes safely inside a script tag", () => {

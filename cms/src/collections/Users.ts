@@ -1,0 +1,225 @@
+import {
+  APIError,
+  ValidationError,
+  type Access,
+  type CollectionBeforeChangeHook,
+  type CollectionBeforeDeleteHook,
+  type CollectionBeforeOperationHook,
+  type CollectionBeforeValidateHook,
+  type CollectionConfig,
+  type FieldAccess,
+  type Where,
+} from "payload";
+import { isOwner, type Role } from "../access";
+import { checkLoginRateLimit, clientIp } from "../security/login-rate-limit";
+import { validateStrongPassword } from "../security/password";
+
+export const USERS_SLUG = "uzytkownicy";
+
+const ownerField: FieldAccess = ({ req: { user } }) => user?.rola === "wlasciciel";
+
+const selfOrOwner: Access = ({ req: { user }, id }) => {
+  if (!user) return false;
+  if (user.rola === "wlasciciel") return true;
+  return id !== undefined && String(id) === String(user.id);
+};
+
+const updateSelfOrOwner: Access = (args) =>
+  args.req.user?.rola === "strona" ? false : selfOrOwner(args);
+
+function passwordError(message: string, req: Parameters<CollectionBeforeValidateHook>[0]["req"]) {
+  return new ValidationError(
+    { collection: USERS_SLUG, errors: [{ message, path: "password" }] },
+    req.t,
+  );
+}
+
+const validatePassword: CollectionBeforeValidateHook = ({ data, originalDoc, req }) => {
+  const password: unknown = data?.password;
+  if (typeof password !== "string") return data;
+  const userInputs = [data?.email ?? originalDoc?.email, data?.imie ?? originalDoc?.imie].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  const result = validateStrongPassword(password, userInputs);
+  if (result !== true) throw passwordError(result, req);
+  return data;
+};
+
+export const FIRST_OWNER_MESSAGE = "Pierwsze konto może założyć tylko właściciel wskazany w konfiguracji.";
+
+const normalizeEmail = (value: unknown) => (typeof value === "string" ? value.trim().toLowerCase() : "");
+
+function mayRegisterFirst(email: unknown): boolean {
+  const allowed = normalizeEmail(process.env.FIRST_OWNER_EMAIL);
+  if (!allowed) return process.env.NODE_ENV !== "production";
+  return normalizeEmail(email) === allowed;
+}
+
+const firstUserIsOwner: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
+  if (operation !== "create") return data;
+  const { totalDocs } = await req.payload.count({
+    collection: USERS_SLUG,
+    overrideAccess: true,
+    req,
+  });
+  if (totalDocs > 0) return data;
+  if (req.payloadAPI !== "local" && !mayRegisterFirst(data?.email)) {
+    throw new APIError(FIRST_OWNER_MESSAGE, 403, null, true);
+  }
+  return { ...data, rola: "wlasciciel" satisfies Role };
+};
+
+export const API_KEY_ROLE_MESSAGE = "Klucz API może mieć tylko konto strony.";
+
+const apiKeyOnlyForSite: CollectionBeforeChangeHook = ({ data, originalDoc, req }) => {
+  const role: unknown = data?.rola ?? originalDoc?.rola;
+  if (role === "strona") return data;
+  const leavingSiteRole = originalDoc?.rola === "strona";
+  if (data?.enableAPIKey === true && !leavingSiteRole) {
+    throw new ValidationError(
+      { collection: USERS_SLUG, errors: [{ message: API_KEY_ROLE_MESSAGE, path: "enableAPIKey" }] },
+      req.t,
+    );
+  }
+  return { ...data, enableAPIKey: false, apiKey: null, apiKeyIndex: null };
+};
+
+export const LAST_OWNER_MESSAGE = "Nie można usunąć ani zmienić roli ostatniego właściciela.";
+
+type Req = Parameters<CollectionBeforeChangeHook>[0]["req"];
+
+function removesOwner(data: Record<string, unknown> | undefined): boolean {
+  if (!data) return false;
+  return (data.rola !== undefined && data.rola !== "wlasciciel") || Boolean(data.deletedAt);
+}
+
+async function countOwners(req: Req, where?: Where): Promise<number> {
+  const owners: Where = { rola: { equals: "wlasciciel" satisfies Role } };
+  const { totalDocs } = await req.payload.count({
+    collection: USERS_SLUG,
+    where: where ? { and: [where, owners] } : owners,
+    overrideAccess: true,
+    req,
+  });
+  return totalDocs;
+}
+
+async function guardBulkOwnerRemoval(
+  operation: string,
+  args: { id?: unknown; where?: Where; data?: Record<string, unknown> },
+  req: Req,
+) {
+  const removing = operation === "delete" || (operation === "update" && removesOwner(args.data));
+  if (!removing || args.id !== undefined || !args.where) return;
+  const affected = await countOwners(req, args.where);
+  if (affected > 0 && affected >= (await countOwners(req))) {
+    throw new APIError(LAST_OWNER_MESSAGE, 400, null, true);
+  }
+}
+
+const keepLastOwner: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
+  if (operation !== "update" || originalDoc?.rola !== "wlasciciel" || !removesOwner(data)) return data;
+  const others = await countOwners(req, { id: { not_equals: originalDoc.id } });
+  if (others === 0) {
+    throw new ValidationError(
+      { collection: USERS_SLUG, errors: [{ message: LAST_OWNER_MESSAGE, path: "rola" }] },
+      req.t,
+    );
+  }
+  return data;
+};
+
+const keepLastOwnerOnDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const doc = await req.payload.findByID({ collection: USERS_SLUG, id, overrideAccess: true, req, depth: 0 });
+  if (doc.rola !== "wlasciciel") return;
+  if ((await countOwners(req, { id: { not_equals: id } })) === 0) {
+    throw new APIError(LAST_OWNER_MESSAGE, 400, null, true);
+  }
+};
+
+function searchesByApiKey(where: unknown): boolean {
+  return JSON.stringify(where ?? {}).includes('"apiKeyIndex"');
+}
+
+const guardAuthOperations: CollectionBeforeOperationHook = async ({ args, operation, req }) => {
+  if (operation === "read" && searchesByApiKey((args as { where?: unknown }).where)) {
+    const { where } = args as { where: Where };
+    return { ...args, where: { and: [where, { rola: { equals: "strona" satisfies Role } }] } };
+  }
+  await guardBulkOwnerRemoval(operation, args as Parameters<typeof guardBulkOwnerRemoval>[1], req);
+  if (operation === "login") {
+    await checkLoginRateLimit(req.payload, clientIp(req.headers), new Date());
+  }
+  if (operation === "forgotPassword") {
+    throw new APIError("Poproś właściciela o zresetowanie hasła.", 403, null, true);
+  }
+  if (operation === "resetPassword") {
+    const password: unknown = args.data?.password;
+    if (typeof password === "string") {
+      const result = validateStrongPassword(password, []);
+      if (result !== true) throw passwordError(result, req);
+    }
+  }
+  return args;
+};
+
+export const Users: CollectionConfig = {
+  slug: USERS_SLUG,
+  labels: { singular: "Użytkownik", plural: "Użytkownicy" },
+  typescript: { interface: "User" },
+  admin: {
+    useAsTitle: "email",
+    defaultColumns: ["email", "imie", "rola"],
+  },
+  auth: {
+    maxLoginAttempts: 5,
+    lockTime: 900000,
+    tokenExpiration: 28800,
+    useAPIKey: true,
+    cookies: {
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "Lax",
+    },
+  },
+  access: {
+    admin: ({ req: { user } }) => Boolean(user) && user?.rola !== "strona",
+    read: selfOrOwner,
+    create: isOwner,
+    update: updateSelfOrOwner,
+    delete: isOwner,
+    unlock: isOwner,
+  },
+  hooks: {
+    beforeOperation: [guardAuthOperations],
+    beforeValidate: [validatePassword],
+    beforeChange: [firstUserIsOwner, apiKeyOnlyForSite, keepLastOwner],
+    beforeDelete: [keepLastOwnerOnDelete],
+  },
+  fields: [
+    { name: "email", type: "email", access: { update: ownerField } },
+    { name: "apiKey", type: "text", access: { update: ownerField } },
+    {
+      name: "imie",
+      label: "Imię i nazwisko",
+      type: "text",
+      access: { update: ownerField },
+    },
+    {
+      name: "rola",
+      label: "Rola",
+      type: "select",
+      required: true,
+      defaultValue: "redaktor",
+      options: [
+        { label: "Właściciel", value: "wlasciciel" },
+        { label: "Redaktor", value: "redaktor" },
+        { label: "Strona (tylko odczyt kluczem API)", value: "strona" },
+      ],
+      access: { update: ownerField },
+      admin: {
+        description:
+          "Właściciel zarządza kontami. Redaktor zmienia treści. Konto strony służy tylko stronie internetowej do odczytu.",
+      },
+    },
+  ],
+};

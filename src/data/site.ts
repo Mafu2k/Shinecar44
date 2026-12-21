@@ -41,6 +41,7 @@ export const STATIC_ROUTES = [
   "/",
   "/uslugi",
   "/kalkulator",
+  "/oferty",
   "/realizacje",
   "/voucher",
   "/sklep",
@@ -54,6 +55,7 @@ export type NavItem = { label: string; href: string };
 export const NAV: readonly NavItem[] = [
   { label: "Usługi", href: "/uslugi" },
   { label: "Cennik", href: "/kalkulator" },
+  { label: "Oferty", href: "/oferty" },
   { label: "Realizacje", href: "/realizacje" },
   { label: "Voucher", href: "/voucher" },
   { label: "O nas", href: "/o-nas" },

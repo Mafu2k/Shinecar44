@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { SITE } from "@/data/site";
-import { VOUCHER } from "@/content/voucher";
 import { clearQuote, readQuote, subscribeQuote } from "@/lib/quote";
 import { track } from "@/lib/analytics";
+import { initialContactMessage } from "@/lib/contact";
 import { IconClose, IconSend } from "@/components/icons";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
@@ -19,7 +19,7 @@ const field =
 
 export function ContactForm() {
   const topic = useSearchParams().get("wiadomosc");
-  return <ContactFormFields key={topic ?? ""} initialMessage={topic === "voucher" ? VOUCHER.orderMessage : ""} />;
+  return <ContactFormFields key={topic ?? ""} initialMessage={initialContactMessage(topic)} />;
 }
 
 function ContactFormFields({ initialMessage }: { initialMessage: string }) {

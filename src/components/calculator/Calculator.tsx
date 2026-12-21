@@ -162,8 +162,8 @@ export function Calculator() {
         </p>
       </div>
 
-      <aside aria-labelledby="podsumowanie" className="bg-ink p-6 text-white lg:sticky lg:top-28 md:p-8">
-        <h2 id="podsumowanie" className="heading scroll-mt-28 text-2xl">Podsumowanie</h2>
+      <aside aria-labelledby="podsumowanie" className="bg-ink p-6 text-white lg:sticky lg:top-[calc(7rem+var(--bar-h,0px))] md:p-8">
+        <h2 id="podsumowanie" className="heading scroll-mt-[calc(7rem+var(--bar-h,0px))] text-2xl">Podsumowanie</h2>
         <p className="mt-2 text-sm text-fog">Rozmiar auta: <span className="text-white">{SIZES[state.size].label}</span></p>
         <ul className="mt-5 space-y-3 border-y border-white/10 py-5 text-[0.95rem]" aria-live="polite">
           {state.checked.length === 0 ? (

@@ -1,0 +1,183 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "_order": "a0",
+      "tekst": "Rabat 10% na pranie tapicerki do końca tygodnia",
+      "link": {
+        "rodzaj": "podstrona",
+        "sciezka": "/uslugi",
+        "oferta": null,
+        "url": null
+      },
+      "ikona": "procent",
+      "kolor": "czerwony",
+      "animacja": "przewijanie",
+      "tempo": "wolne",
+      "od": null,
+      "do": null,
+      "odliczanie": false,
+      "gdzie": "wszedzie",
+      "strony": [],
+      "createdAt": "2026-12-21T13:56:38.831Z",
+      "deletedAt": null,
+      "_status": "published",
+      "zamykany": true,
+      "updatedAt": "2026-12-21T13:56:38.833Z"
+    },
+    {
+      "id": 2,
+      "_order": "a1",
+      "tekst": "Voucher na święta z dowozem",
+      "link": {
+        "rodzaj": "telefon",
+        "sciezka": null,
+        "oferta": null,
+        "url": "+48 537 897 951"
+      },
+      "ikona": "prezent",
+      "kolor": "bialy",
+      "animacja": "przenikanie",
+      "tempo": "normalne",
+      "od": null,
+      "do": "2026-12-23T18:06:36.633Z",
+      "odliczanie": true,
+      "gdzie": "wybrane",
+      "strony": [
+        "/",
+        "/voucher"
+      ],
+      "createdAt": "2026-12-21T13:56:38.831Z",
+      "deletedAt": null,
+      "_status": "published",
+      "zamykany": true,
+      "updatedAt": "2026-12-21T13:56:43.116Z"
+    },
+    {
+      "id": 3,
+      "_order": "a2",
+      "tekst": "Powłoka ceramiczna z korektą lakieru w cenie pakietu, tylko do końca stycznia, zapisy telefonicznie",
+      "link": {
+        "rodzaj": "brak",
+        "sciezka": null,
+        "oferta": null,
+        "url": null
+      },
+      "ikona": "zegar",
+      "kolor": "grafit",
+      "animacja": "pulsowanie",
+      "tempo": "normalne",
+      "od": null,
+      "do": null,
+      "odliczanie": false,
+      "gdzie": "wszedzie",
+      "strony": [],
+      "createdAt": "2026-12-21T13:56:38.831Z",
+      "deletedAt": null,
+      "_status": "published",
+      "zamykany": false,
+      "updatedAt": "2026-12-21T13:56:46.367Z"
+    },
+    {
+      "id": 4,
+      "_order": "a3",
+      "tekst": "Od poniedziałku pracujemy do 20:00",
+      "link": {
+        "rodzaj": "adres",
+        "sciezka": null,
+        "oferta": null,
+        "url": "https://sklep.shinecar44.pl/"
+      },
+      "ikona": "telefon",
+      "kolor": "czarny",
+      "animacja": "wjazd",
+      "tempo": "normalne",
+      "od": null,
+      "do": null,
+      "odliczanie": false,
+      "gdzie": "wszedzie",
+      "strony": [],
+      "createdAt": "2026-12-21T13:56:38.831Z",
+      "deletedAt": null,
+      "_status": "published",
+      "zamykany": true,
+      "updatedAt": "2026-12-21T13:56:50.931Z"
+    },
+    {
+      "id": 5,
+      "_order": "a4",
+      "tekst": "Pranie tapicerki 20% taniej do niedzieli",
+      "link": {
+        "rodzaj": "oferta",
+        "sciezka": null,
+        "oferta": {
+          "id": 2,
+          "_order": "a1",
+          "tytul": "Rabat -20% na pranie tapicerki – do niedzieli!",
+          "adres": "rabat-20-na-pranie-tapicerki-do-niedzieli",
+          "zajawka": "Pranie foteli i kanapy taniej o 20% do końca tygodnia.",
+          "opis": null,
+          "opisHtml": "<p>Pranie <strong>całej</strong> tapicerki.<script>alert(1)</script></p><p><img src=x onerror=\"alert(2)\"><a href=\"javascript:alert(3)\">kliknij</a> <a href=\"https://shinecar44.pl/uslugi\" target=\"_blank\" onclick=\"x()\">usługi</a> <a href=\"tel:+48537897951\">zadzwoń</a> <a href=\"/kontakt\">kontakt</a> <a href=\"//zly.example/x\">obcy</a></p><ul><li>fotele</li></ul>",
+          "zdjecie": 1,
+          "galeria": [
+            1
+          ],
+          "etykieta": "Tylko w grudniu",
+          "cena": {
+            "rodzaj": "procent",
+            "procent": 20,
+            "kwota": null,
+            "bylo": null,
+            "jest": null
+          },
+          "usluga": "czyszczenie-wnetrza",
+          "warunki": "Nie łączy się z innymi promocjami.",
+          "przycisk": {
+            "rodzaj": "formularz",
+            "wiadomosc": "Chcę skorzystać z oferty -20% na tapicerkę",
+            "url": null,
+            "etykieta": null
+          },
+          "od": "2026-12-21T07:00:00.000Z",
+          "do": "2026-12-27T22:59:00.000Z",
+          "naGlownej": true,
+          "seo": {
+            "tytul": "Pranie tapicerki -20%",
+            "opis": null,
+            "obrazek": 1
+          },
+          "updatedAt": "2026-12-21T14:15:25.147Z",
+          "createdAt": "2026-12-21T14:15:25.146Z",
+          "deletedAt": null,
+          "_status": "published"
+        },
+        "url": null
+      },
+      "ikona": "brak",
+      "kolor": "czerwony",
+      "animacja": "brak",
+      "tempo": "normalne",
+      "od": "2026-12-20T07:00:00.000Z",
+      "do": "2026-12-31T22:59:00.000Z",
+      "odliczanie": true,
+      "gdzie": "wybrane",
+      "strony": [
+        "/oferty"
+      ],
+      "createdAt": "2026-12-21T13:56:38.831Z",
+      "deletedAt": null,
+      "_status": "published",
+      "zamykany": true,
+      "updatedAt": "2026-12-21T14:02:10.500Z"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 5,
+  "totalPages": 1
+}
