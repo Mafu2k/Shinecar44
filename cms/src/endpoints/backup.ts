@@ -5,7 +5,8 @@ import { del, list, put } from "@vercel/blob";
 import type { Endpoint } from "payload";
 import { backupsToDelete, encryptBackup } from "../lib/backup";
 
-const COLLECTIONS = ["oferty", "paski", "media"] as const;
+const COLLECTIONS = ["oferty", "paski", "realizacje", "media"] as const;
+const GLOBALS = ["strona-glowna"] as const;
 
 function tokenMatches(header: string | null, secret: string): boolean {
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -42,6 +43,9 @@ export const backupEndpoint: Endpoint = {
         ...(collection === "media" ? {} : { draft: true }),
       });
       data[collection] = result.docs;
+    }
+    for (const global of GLOBALS) {
+      data[global] = await req.payload.findGlobal({ slug: global, overrideAccess: true, depth: 0, draft: true });
     }
     const encrypted = encryptBackup(JSON.stringify({ wykonano: now.toISOString(), ...data }), backupKey);
     const name = `kopie/${now.toISOString().slice(0, 10)}.bin`;

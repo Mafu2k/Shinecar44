@@ -1,0 +1,255 @@
+{
+  "docs": [
+    {
+      "id": 12,
+      "_order": "a0",
+      "tytul": "Powłoka ceramiczna i korekta",
+      "auto": "Porsche 911 Carrera",
+      "zdjecia": [
+        {
+          "id": 31,
+          "alt": "Porsche 911 po korekcie lakieru, przód",
+          "updatedAt": "2026-12-21T14:15:25.119Z",
+          "createdAt": "2026-12-21T14:15:25.118Z",
+          "deletedAt": null,
+          "url": "/api/media/file/porsche-przod.webp",
+          "thumbnailURL": null,
+          "filename": "porsche-przod.webp",
+          "mimeType": "image/webp",
+          "filesize": 50000,
+          "width": 1200,
+          "height": 1500,
+          "focalX": 40,
+          "focalY": 60,
+          "sizes": {
+            "w480": {
+              "url": "/api/media/file/porsche-przod-480x600.webp",
+              "width": 480,
+              "height": 600,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "porsche-przod-480x600.webp"
+            },
+            "w800": {
+              "url": "/api/media/file/porsche-przod-800x1000.webp",
+              "width": 800,
+              "height": 1000,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "porsche-przod-800x1000.webp"
+            },
+            "w1200": {
+              "url": "/api/media/file/porsche-przod-1200x1500.webp",
+              "width": 1200,
+              "height": 1500,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "porsche-przod-1200x1500.webp"
+            },
+            "w1600": {
+              "url": null,
+              "width": null,
+              "height": null,
+              "mimeType": null,
+              "filesize": null,
+              "filename": null
+            },
+            "w2400": {
+              "url": null,
+              "width": null,
+              "height": null,
+              "mimeType": null,
+              "filesize": null,
+              "filename": null
+            }
+          }
+        },
+        {
+          "id": 32,
+          "alt": "",
+          "updatedAt": "2026-12-21T14:15:25.119Z",
+          "createdAt": "2026-12-21T14:15:25.118Z",
+          "deletedAt": null,
+          "url": "/api/media/file/porsche-wnetrze.webp",
+          "thumbnailURL": null,
+          "filename": "porsche-wnetrze.webp",
+          "mimeType": "image/webp",
+          "filesize": 50000,
+          "width": 1200,
+          "height": 900,
+          "focalX": 50,
+          "focalY": 50,
+          "sizes": {
+            "w480": {
+              "url": "/api/media/file/porsche-wnetrze-480x360.webp",
+              "width": 480,
+              "height": 360,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "porsche-wnetrze-480x360.webp"
+            },
+            "w800": {
+              "url": "/api/media/file/porsche-wnetrze-800x600.webp",
+              "width": 800,
+              "height": 600,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "porsche-wnetrze-800x600.webp"
+            },
+            "w1200": {
+              "url": "/api/media/file/porsche-wnetrze-1200x900.webp",
+              "width": 1200,
+              "height": 900,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "porsche-wnetrze-1200x900.webp"
+            },
+            "w1600": {
+              "url": null,
+              "width": null,
+              "height": null,
+              "mimeType": null,
+              "filesize": null,
+              "filename": null
+            },
+            "w2400": {
+              "url": null,
+              "width": null,
+              "height": null,
+              "mimeType": null,
+              "filesize": null,
+              "filename": null
+            }
+          }
+        }
+      ],
+      "uslugi": [
+        {
+          "id": "u1",
+          "nazwa": "Dwuetapowa korekta lakieru"
+        },
+        {
+          "id": "u2",
+          "nazwa": "Powłoka ceramiczna 3 lata"
+        }
+      ],
+      "naGlownej": true,
+      "updatedAt": "2026-12-21T15:00:00.000Z",
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "deletedAt": null,
+      "_status": "published"
+    },
+    {
+      "id": 13,
+      "_order": "a1",
+      "tytul": "Pranie tapicerki",
+      "auto": "Skoda Octavia",
+      "zdjecia": [
+        33,
+        34
+      ],
+      "uslugi": [
+        {
+          "id": "u3",
+          "nazwa": "Pranie foteli"
+        }
+      ],
+      "naGlownej": false,
+      "updatedAt": "2026-12-21T15:00:00.000Z",
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "deletedAt": null,
+      "_status": "published"
+    },
+    {
+      "id": 14,
+      "_order": "a2",
+      "tytul": "Mycie detailingowe",
+      "auto": "Volvo XC60",
+      "zdjecia": [
+        35,
+        {
+          "id": 36,
+          "alt": "Volvo XC60 po myciu, bok",
+          "updatedAt": "2026-12-21T14:15:25.119Z",
+          "createdAt": "2026-12-21T14:15:25.118Z",
+          "deletedAt": null,
+          "url": "/api/media/file/volvo-bok.webp",
+          "thumbnailURL": null,
+          "filename": "volvo-bok.webp",
+          "mimeType": "image/webp",
+          "filesize": 50000,
+          "width": 1200,
+          "height": 1500,
+          "focalX": 50,
+          "focalY": 50,
+          "sizes": {
+            "w480": {
+              "url": "/api/media/file/volvo-bok-480x600.webp",
+              "width": 480,
+              "height": 600,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "volvo-bok-480x600.webp"
+            },
+            "w800": {
+              "url": "/api/media/file/volvo-bok-800x1000.webp",
+              "width": 800,
+              "height": 1000,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "volvo-bok-800x1000.webp"
+            },
+            "w1200": {
+              "url": "/api/media/file/volvo-bok-1200x1500.webp",
+              "width": 1200,
+              "height": 1500,
+              "mimeType": "image/webp",
+              "filesize": 10000,
+              "filename": "volvo-bok-1200x1500.webp"
+            },
+            "w1600": {
+              "url": null,
+              "width": null,
+              "height": null,
+              "mimeType": null,
+              "filesize": null,
+              "filename": null
+            },
+            "w2400": {
+              "url": null,
+              "width": null,
+              "height": null,
+              "mimeType": null,
+              "filesize": null,
+              "filename": null
+            }
+          }
+        }
+      ],
+      "uslugi": [
+        {
+          "id": "u4",
+          "nazwa": "Mycie detailingowe"
+        },
+        {
+          "id": "u5",
+          "nazwa": "Wosk syntetyczny"
+        }
+      ],
+      "naGlownej": false,
+      "updatedAt": "2026-12-21T15:00:00.000Z",
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "deletedAt": null,
+      "_status": "published"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 3,
+  "totalPages": 1
+}

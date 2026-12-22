@@ -1,6 +1,6 @@
 # Panel treści SHINE CAR 44
 
-Panel oparty na Payload CMS 3.97.0, osobny projekt Vercel w katalogu `cms/`. Zarządza ofertami specjalnymi, zdjęciami i paskami ogłoszeń. Strona publiczna (korzeń repozytorium) czyta opublikowane treści z jego API, a gdy panel nie odpowiada, pokazuje treści zapasowe z `src/content/`.
+Panel oparty na Payload CMS 3.97.0, osobny projekt Vercel w katalogu `cms/`. Zarządza ofertami specjalnymi, realizacjami, układem strony głównej z bloków, zdjęciami i paskami ogłoszeń. Strona publiczna (korzeń repozytorium) czyta opublikowane treści z jego API, a gdy panel nie odpowiada, pokazuje treści zapasowe z `src/content/`.
 
 Ta instrukcja jest dla właściciela technicznego, nie dla pracownika studia. Zakłada konto na Vercelu i dostęp do repozytorium na GitHubie.
 
@@ -11,7 +11,7 @@ Projekty stoją na darmowym planie Hobby. Według regulaminu Vercela plan Hobby 
 Skutki planu Hobby, które widać w projekcie:
 
 - zadanie cykliczne (kopia zapasowa) może działać najwyżej raz na dobę;
-- żądanie do funkcji ma limit rozmiaru treści 4,5 MB, dlatego panel przyjmuje zdjęcia do 4 MB (tylko JPG, PNG, WebP);
+- żądanie do funkcji ma limit rozmiaru treści 4,5 MB, dlatego panel przyjmuje zdjęcia do 4 MB (tylko JPG, PNG, WebP), a większe zdjęcie (np. z telefonu) przeglądarka sama zmniejsza przed wysłaniem do 2400 px po dłuższym boku;
 - dostępność reguł zapory (Firewall) zależy od planu, patrz krok 8.
 
 ## Zanim zaczniesz
@@ -120,6 +120,8 @@ Strona publiczna czyta treści kluczem API przypisanym do konta o roli `strona`.
 
 Panel po każdej zmianie treści powiadamia stronę na `SITE_URL/api/odswiez` (podpis HMAC z `REVALIDATE_SECRET`), więc strona odświeża się sama.
 
+Po każdej zmianie panel zapisuje też migawkę: plik `migawka/tresci.json` w magazynie Blob z ostatnią opublikowaną treścią (oferty, paski, realizacje, układ strony głównej; bez szkiców). Gdy panel nie odpowiada akurat wtedy, gdy strona się odświeża, strona pokazuje treść z migawki zamiast treści zapasowych. Na produkcji to jest wymagane: bez migawki każda chwilowa awaria albo zbyt wolny start panelu pokazuje na stronie na co najmniej pół minuty treści zapasowe i domyślny układ strony głównej, a budowanie strony wypisuje ostrzeżenie o braku `CMS_SNAPSHOT_URL`. Żeby to włączyć, po pierwszej zmianie w panelu skopiuj z widoku magazynu Blob publiczny adres pliku `migawka/tresci.json` i ustaw go w projekcie strony jako `CMS_SNAPSHOT_URL`, potem wdróż stronę ponownie. Plik zawiera tylko to, co i tak widać na stronie. Lokalnie, bez Blob, panel zapisuje migawkę do katalogu z `SNAPSHOT_LOCAL_DIR` (gdy ta zmienna jest pusta, migawki nie ma).
+
 Alternatywa dla kroku 1-2: `npm run seed` w `cms/` z ustawionym `SEED_SITE_API_KEY` tworzy konto `strona` z tym kluczem, ale tylko gdy w bazie jest już konto właściciela. Seed uruchamia się wobec bazy ze zmiennej `DATABASE_URI`, więc użyj go na produkcji tylko świadomie.
 
 ## 7. Konto redaktora
@@ -128,7 +130,7 @@ Alternatywa dla kroku 1-2: `npm run seed` w `cms/` z ustawionym `SEED_SITE_API_K
 2. Przekaż dane osobie ze studia innym kanałem niż adres panelu, najlepiej osobno hasło i osobno ścieżkę.
 3. Przy pierwszym logowaniu redaktor sam ustawi TOTP na swoim telefonie.
 
-Redaktor zmienia treści (oferty, paski, zdjęcia), ale nie widzi kont, kluczy API ani ustawień technicznych. Zapomniane hasło resetuje właściciel.
+Redaktor zmienia treści (oferty, paski, realizacje, układ strony głównej, zdjęcia), ale nie widzi kont, kluczy API ani ustawień technicznych. Zapomniane hasło resetuje właściciel.
 
 W panelu zawsze zostaje co najmniej jeden właściciel: ostatniego właściciela nie da się usunąć ani zmienić mu roli („Nie można usunąć ani zmienić roli ostatniego właściciela.”). Żeby przekazać panel innej osobie, najpierw dodaj jej konto z rolą `wlasciciel`, a dopiero potem zmień lub usuń swoje.
 
@@ -143,7 +145,7 @@ Dostępność tych funkcji i limity zależą od planu. Jeśli na Hobby jakaś fu
 
 ## 9. Kopie zapasowe i odtwarzanie
 
-Zadanie cykliczne z `cms/vercel.json` wywołuje codziennie o 03:17 UTC `GET /api/kopia` z nagłówkiem `Authorization: Bearer <CRON_SECRET>`. Kopia zawiera oferty, paski i dane zdjęć (metadane, nie same pliki obrazów) jako JSON, zaszyfrowany AES-256-GCM kluczem `BACKUP_KEY`. Zapisuje się w magazynie Blob jako `kopie/RRRR-MM-DD-<losowy ciąg>.bin`, a kopie starsze niż 30 dni są usuwane. Kopia nie zawiera kont użytkowników. Same pliki zdjęć zostają w Blob.
+Zadanie cykliczne z `cms/vercel.json` wywołuje codziennie o 03:17 UTC `GET /api/kopia` z nagłówkiem `Authorization: Bearer <CRON_SECRET>`. Kopia zawiera oferty, paski, realizacje, układ strony głównej i dane zdjęć (metadane, nie same pliki obrazów) jako JSON, zaszyfrowany AES-256-GCM kluczem `BACKUP_KEY`. Zapisuje się w magazynie Blob jako `kopie/RRRR-MM-DD-<losowy ciąg>.bin`, a kopie starsze niż 30 dni są usuwane. Kopia nie zawiera kont użytkowników. Same pliki zdjęć zostają w Blob.
 
 Magazyn Blob jest publiczny (tego wymagają zdjęcia na stronie), więc plik kopii też ma publiczny adres. Adres zawiera długi losowy ciąg, którego nie da się zgadnąć, nigdzie nie jest publikowany, a treść pliku jest zaszyfrowana AES-256-GCM: bez `BACKUP_KEY` nikt jej nie odczyta ani niezauważenie nie zmieni. Mimo to nie udostępniaj adresów plików z `kopie/`.
 
@@ -166,7 +168,7 @@ Odszyfrowanie kopii:
 
    Klucz można też wpisać do lokalnego pliku `cms/.env` (jest ignorowany przez git). Polecenie nie wypisuje klucza ani treści, tylko komunikat o zapisaniu pliku. Zły klucz lub uszkodzony plik kończą się błędem i nie tworzą pliku wyjściowego. Plik wynikowy zawiera dane w postaci jawnej, więc usuń go po użyciu.
 
-Jak realnie odtworzyć dane. W repozytorium nie ma narzędzia do automatycznego importu kopii. Plik JSON jest eksportem danych (oferty, paski, metadane zdjęć), z którego treści można odczytać i wprowadzić ponownie ręcznie albo jednorazowym skryptem na Local API Payload (wymaga napisania, bo identyfikatory i relacje trzeba odwzorować). Dlatego pierwszą linią obrony jest funkcja przywracania bazy do wybranego momentu w Neon (point-in-time restore); zakres historii zależy od planu Neon, sprawdź go w ustawieniach projektu Neon. Zaszyfrowana kopia z Blob jest drugą linią obrony, na wypadek gdy historia Neon jest za krótka albo baza przepadła.
+Jak realnie odtworzyć dane. W repozytorium nie ma narzędzia do automatycznego importu kopii. Plik JSON jest eksportem danych (oferty, paski, realizacje, układ strony głównej, metadane zdjęć), z którego treści można odczytać i wprowadzić ponownie ręcznie albo jednorazowym skryptem na Local API Payload (wymaga napisania, bo identyfikatory i relacje trzeba odwzorować). Dlatego pierwszą linią obrony jest funkcja przywracania bazy do wybranego momentu w Neon (point-in-time restore); zakres historii zależy od planu Neon, sprawdź go w ustawieniach projektu Neon. Zaszyfrowana kopia z Blob jest drugą linią obrony, na wypadek gdy historia Neon jest za krótka albo baza przepadła.
 
 ## Migracje bazy danych
 
@@ -182,6 +184,45 @@ Testy pilnują, żeby o tym nie zapomnieć: `cms/tests/migrations.test.ts` buduj
 
 Stan migracji w bazie: `npm run migrate:status`. Nie uruchamiaj `npm run dev` z adresem bazy produkcyjnej: tryb deweloperski zmienia tabele bez migracji i potem `payload migrate` pyta o zgodę na utratę danych.
 
+## Realizacje, strona główna i migawka (część 2)
+
+Zmienne, które doszły w części 2 (wzory w `.env.example` i `cms/.env.example`). `SNAPSHOT_LOCAL_DIR` jest opcjonalna, `CMS_SNAPSHOT_URL` na produkcji wymagana:
+
+| Zmienna | Gdzie | Do czego |
+| --- | --- | --- |
+| `SNAPSHOT_LOCAL_DIR` | panel, tylko lokalnie | katalog, w którym panel zapisuje `tresci.json` (migawkę), gdy nie ma `BLOB_READ_WRITE_TOKEN`; pusty = brak migawki |
+| `CMS_SNAPSHOT_URL` | projekt strony, na produkcji wymagany | publiczny adres pliku `migawka/tresci.json` w Vercel Blob |
+
+Skąd wziąć `CMS_SNAPSHOT_URL`: panel zapisuje plik po każdej zmianie treści, więc najpierw zmień i opublikuj cokolwiek w panelu. W Vercelu otwórz magazyn Blob projektu panelu, znajdź plik `migawka/tresci.json` i skopiuj jego publiczny adres (zaczyna się od `https://` i kończy na `/migawka/tresci.json`). Wpisz go w projekcie strony jako `CMS_SNAPSHOT_URL` i wdróż stronę ponownie. Adres się nie zmienia, bo plik jest nadpisywany pod tą samą nazwą.
+
+Co panel dostał w części 2:
+
+- kolekcja `realizacje` (tytuł, auto, 1-8 zdjęć, usługi, znacznik „na głównej”);
+- global `strona-glowna` z polem `bloki`: redaktor przeciąga, ukrywa, usuwa i dodaje bloki. Bloki: nagłówek główny, usługi, oferty, realizacje, opinie, o nas, voucher, sklep, zachęta oraz nowe: kafelki (mozaika), zdjęcie z tekstem i baner. Tło bloku to jeden z trzech gotowych wariantów: ciemne, ściana, czarne;
+- podgląd kadrów w bibliotece zdjęć: przy zdjęciu widać, jak wypadnie w każdym kadrze na stronie, a punkt ostrości przesuwa się na podglądzie;
+- zmniejszanie zdjęć w przeglądarce: zdjęcie z telefonu (np. 12 MP, ok. 8 MB) jest przed wysłaniem zmniejszane do 2400 px po dłuższym boku i poniżej 4 MB, z zachowaniem obrotu;
+- migawka ostatniej opublikowanej treści (oferty, paski, realizacje, strona główna; bez szkiców), zapisywana po każdej zmianie.
+
+Strona zawsze ma układ i treść: gdy redaktor ukryje wszystkie bloki, pokazuje się układ domyślny, a gdy ukryje nagłówek główny, strona ma ukryty wizualnie `h1` „Auto detailing w Knurowie”. Zdjęcie z kosza w kafelku, banerze albo realizacji powoduje pominięcie tego elementu, nie błąd.
+
+### Seed realizacji i strony głównej
+
+`npm run seed` w `cms/` (baza z `DATABASE_URI`, najpierw `npm run migrate`) jest idempotentny: wgrywa zdjęcia z `public/zdjecia` do biblioteki, tworzy realizacje z galerii (opublikowane, po tytule bez duplikatów), układ strony głównej odpowiadający dzisiejszej stronie oraz ofertę z voucherem. Z `SEED_SITE_API_KEY` zakłada też konto `strona`. Z ustawionym `SNAPSHOT_LOCAL_DIR` zapisuje na koniec migawkę.
+
+### Migracje części 2
+
+W `cms/src/migrations` doszły (po `initial`):
+
+- `realizacje`: kolekcja realizacji i jej tabele;
+- `strona_glowna`: global strony głównej i podstawowe bloki;
+- `bloki_nowe`: kafelki, zdjęcie z tekstem, baner i wspólne pola linku i tła.
+
+Wdrożenie produkcyjne uruchamia je samo (`npm run vercel-build`). Lokalnie na świeżej bazie: `DATABASE_URI=postgres://.../pusta_baza npm run migrate`.
+
+### Testy w przeglądarce panelu
+
+`cd cms && npm run e2e` (lokalny Postgres włączony, `cms/.env` wypełniony). Testy same uruchamiają panel na porcie 3100 z `TOTP_DISABLED=1`, zakładają tymczasowe konto redaktora i sprzątają po sobie. Sprawdzają wgrywanie zdjęć z telefonu (profil iPhone).
+
 ## Praca lokalna
 
 ```bash
@@ -190,8 +231,9 @@ cd cms
 cp .env.example .env                # uzupełnij sekrety (openssl rand -base64 32)
 npm ci
 npm run dev                         # panel na http://localhost:3100/studio-lokalny
-npm run seed                        # oferta z voucherem; z SEED_SITE_API_KEY także konto strony
+npm run seed                        # oferta z voucherem, realizacje z galerii i dzisiejszy układ strony głównej; z SEED_SITE_API_KEY także konto strony
 npm test                            # testy na bazie shinecar_test
+npm run e2e                         # testy w przeglądarce (profil iPhone): same uruchamiają panel na 3100 bez TOTP, zakładają i usuwają konto testowe
 ```
 
 Lokalnie, poza produkcją, `TOTP_DISABLED=1` wyłącza kody TOTP (do testów i podglądu). Bez `BLOB_READ_WRITE_TOKEN` zdjęcia zapisują się w `cms/media`, a kopie w `cms/kopie` (albo w `BACKUP_LOCAL_DIR`).

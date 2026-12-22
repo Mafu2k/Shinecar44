@@ -21,6 +21,18 @@ describe("zapisana mapa komponentów panelu", () => {
     expect(importMap).toContain('"/components/BarPreview#BarPreview":');
   });
 
+  it("zawiera podgląd kadrów zdjęcia", () => {
+    expect(importMap).toContain('"/components/CropPreview#CropPreview":');
+  });
+
+  it("zawiera etykietę wiersza sekcji strony głównej", () => {
+    expect(importMap).toContain('"/components/BlockRowLabel#BlockRowLabel":');
+  });
+
+  it("zawiera zmniejszanie zdjęć przed wysłaniem", () => {
+    expect(importMap).toContain('"/components/UploadDownscaleProvider#UploadDownscaleProvider":');
+  });
+
   it("skrypty generujące zawsze działają z włączonym TOTP", () => {
     expect(scripts["generate:importmap"]).toMatch(/\bTOTP_DISABLED= payload generate:importmap$/);
     expect(scripts["generate:types"]).toMatch(/\bTOTP_DISABLED= payload generate:types$/);

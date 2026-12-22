@@ -1,8 +1,11 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
+import { cmsCacheLife, type CmsResult } from "@/lib/cms/cache";
 import { cmsConfigured, cmsGet } from "@/lib/cms/client";
+import { readWithSnapshot } from "@/lib/cms/snapshot";
 import { isWithinWindow } from "@/lib/cms/schedule";
-import { docsListSchema, isSafeHref, isoDateSchema } from "@/lib/cms/schemas";
+import { rawLinkSchema, resolveCmsLink } from "@/lib/cms/link";
+import { docsListSchema, isoDateSchema } from "@/lib/cms/schemas";
 import type { Bar } from "@/lib/cms/bar-view";
 
 export {
@@ -25,21 +28,6 @@ const versionSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/)
   .refine((value) => !Number.isNaN(Date.parse(value)));
 
-const rawLinkSchema = z
-  .object({
-    rodzaj: z.enum(["brak", "podstrona", "oferta", "telefon", "adres"]).catch("brak"),
-    sciezka: z.string().nullish(),
-    oferta: z.unknown(),
-    url: z.string().nullish(),
-  })
-  .nullish();
-
-const rawLinkedOfferSchema = z.object({
-  adres: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  od: isoDateSchema,
-  do: isoDateSchema,
-});
-
 const rawBarSchema = z.object({
   id: z
     .union([z.number().int().nonnegative(), z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)])
@@ -61,42 +49,19 @@ const rawBarSchema = z.object({
 
 type Window = { startsAt: string | null; endsAt: string | null };
 
-function phoneHref(value: string): string | null {
-  const trimmed = value.trim();
-  if (!/^\+?[0-9 ]+$/.test(trimmed)) return null;
-  const digits = trimmed.replace(/\D/g, "");
-  if (digits.length < 6 || digits.length > 15) return null;
-  return `tel:${trimmed.startsWith("+") ? "+" : ""}${digits}`;
-}
-
 const later = (a: string | null, b: string | null) => (a === null ? b : b === null ? a : Date.parse(a) >= Date.parse(b) ? a : b);
 const earlier = (a: string | null, b: string | null) => (a === null ? b : b === null ? a : Date.parse(a) <= Date.parse(b) ? a : b);
 
-function resolveLink(raw: z.infer<typeof rawLinkSchema>, window: Window): { href: string | null; window: Window } | "odrzuc" {
-  const keep = (href: string | null) => ({ href, window });
-  switch (raw?.rodzaj ?? "brak") {
-    case "brak":
-      return keep(null);
-    case "podstrona": {
-      const path = raw?.sciezka ?? "";
-      return keep(path.startsWith("/") && isSafeHref(path) ? path : null);
-    }
-    case "telefon":
-      return keep(raw?.url ? phoneHref(raw.url) : null);
-    case "adres": {
-      const url = raw?.url ?? "";
-      if (!url) return keep(null);
-      return isSafeHref(url) ? keep(url) : "odrzuc";
-    }
-    case "oferta": {
-      const offer = rawLinkedOfferSchema.safeParse(raw?.oferta);
-      if (!offer.success) return "odrzuc";
-      return {
-        href: `/oferty/${offer.data.adres}`,
-        window: { startsAt: later(window.startsAt, offer.data.od), endsAt: earlier(window.endsAt, offer.data.do) },
-      };
-    }
-  }
+function resolveBarLink(raw: unknown, window: Window): { href: string | null; window: Window } | "odrzuc" {
+  const result = resolveCmsLink(raw);
+  if (result.status === "unsafe") return "odrzuc";
+  if (result.status === "none") return { href: null, window };
+  const { link } = result;
+  if (link.kind !== "oferta") return { href: link.href, window };
+  return {
+    href: link.href,
+    window: { startsAt: later(window.startsAt, link.startsAt), endsAt: earlier(window.endsAt, link.endsAt) },
+  };
 }
 
 function toBar(raw: unknown): Bar | null {
@@ -110,7 +75,7 @@ function toBar(raw: unknown): Bar | null {
     if (paths.length === 0) return null;
   }
 
-  const link = resolveLink(doc.link, { startsAt: doc.od, endsAt: doc.do });
+  const link = resolveBarLink(doc.link, { startsAt: doc.od, endsAt: doc.do });
   if (link === "odrzuc") return null;
 
   return {
@@ -136,30 +101,29 @@ export function parseBars(json: unknown): Bar[] {
   return list.data.docs.map(toBar).filter((bar): bar is Bar => bar !== null);
 }
 
+function parseBarsList(json: unknown): Bar[] | null {
+  return docsListSchema.safeParse(json).success ? parseBars(json) : null;
+}
+
 export async function fetchBars(): Promise<Bar[]> {
   if (!cmsConfigured()) return [];
-  const json = await cmsGet(BARS_QUERY);
-  if (json === null || !docsListSchema.safeParse(json).success) {
-    throw new Error("Panel nie zwrócił listy pasków.");
-  }
-  return parseBars(json);
+  const bars = parseBarsList(await cmsGet(BARS_QUERY));
+  if (bars === null) throw new Error("Panel nie zwrócił listy pasków.");
+  return bars;
 }
 
 export function dropEnded(bars: Bar[], now: Date): Bar[] {
   return bars.filter((bar) => isWithinWindow(null, bar.endsAt, now));
 }
 
-export async function getBarsCached(): Promise<Bar[]> {
+export async function getBarsCached(): Promise<CmsResult<Bar[]>> {
   "use cache";
   cacheTag(BARS_TAG);
-  cacheLife({ stale: 60, revalidate: 300, expire: 86400 });
-  return dropEnded(await fetchBars(), new Date());
+  const result = await readWithSnapshot<Bar[]>({ panel: fetchBars, key: "paski", parse: parseBarsList, fallback: [] });
+  cacheLife(cmsCacheLife(result.source));
+  return { ...result, data: dropEnded(result.data, new Date()) };
 }
 
 export async function getBars(): Promise<Bar[]> {
-  try {
-    return await getBarsCached();
-  } catch {
-    return [];
-  }
+  return (await getBarsCached()).data;
 }

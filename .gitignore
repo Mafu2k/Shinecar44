@@ -20,6 +20,8 @@ cms/node_modules/
 cms/.next/
 cms/media/
 cms/kopie/
+cms/test-results/
+cms/playwright-report/
 
 # Playwright
 /test-results/

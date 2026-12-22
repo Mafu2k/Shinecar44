@@ -17,7 +17,6 @@ const allow = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 20 });
 const json = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(request: Request) {
-  // On Vercel the gateway authenticates through the request's OIDC token, so only local runs need the key.
   if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL) {
     return json(503, "assistant_unavailable");
   }

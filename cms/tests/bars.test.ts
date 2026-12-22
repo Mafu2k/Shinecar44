@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Forbidden, type Payload } from "payload";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { COUNTDOWN_NEEDS_END_MESSAGE } from "../src/collections/Bars";
 import type { User } from "../src/payload-types";
 import { getTestPayload } from "./helpers";
@@ -190,6 +190,27 @@ describe("kolekcja paski", () => {
         overrideAccess: false,
       }),
     ).rejects.toThrow();
+  });
+
+  it("zmiana oferty odświeża paski (pasek trzyma adres i okno oferty)", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await payload.update({
+        collection: "oferty",
+        id: offerId,
+        data: { do: "2030-01-31T22:59:00.000Z" } as never,
+        user: editor,
+        overrideAccess: false,
+      });
+      const bodies = fetchMock.mock.calls
+        .filter(([url]) => String(url).endsWith("/api/odswiez"))
+        .map(([, init]) => JSON.parse(String((init as RequestInit).body)) as { tags: string[] });
+      expect(bodies).toHaveLength(1);
+      expect(bodies[0]!.tags).toEqual(expect.arrayContaining(["oferty", "paski"]));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("link podstrona i oferta", async () => {

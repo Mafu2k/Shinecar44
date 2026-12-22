@@ -19,6 +19,8 @@ import { Bars } from "./collections/Bars";
 import { LoginAttempts } from "./collections/LoginAttempts";
 import { MAX_UPLOAD_BYTES, Media, TOO_LARGE_MESSAGE } from "./collections/Media";
 import { Offers } from "./collections/Offers";
+import { Projects } from "./collections/Projects";
+import { HomePage } from "./globals/HomePage";
 import { blobStorageOptions } from "./storage";
 import { backupEndpoint } from "./endpoints/backup";
 import { USERS_SLUG, Users } from "./collections/Users";
@@ -37,7 +39,7 @@ function requiredEnv(name: string): string {
   return value;
 }
 
-const collections: CollectionConfig[] = [Users, LoginAttempts, Media, Offers, Bars];
+const collections: CollectionConfig[] = [Users, LoginAttempts, Media, Offers, Bars, Projects];
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
 const plugins: Plugin[] = [
   vercelBlobStorage(blobStorageOptions(blobToken)),
@@ -54,6 +56,9 @@ export default buildConfig({
   admin: {
     user: USERS_SLUG,
     avatar: "default",
+    components: {
+      providers: ["/components/UploadDownscaleProvider#UploadDownscaleProvider"],
+    },
     importMap: {
       autoGenerate: !totpOff,
       baseDir: dirname,
@@ -69,6 +74,7 @@ export default buildConfig({
     supportedLanguages: { pl },
   },
   collections,
+  globals: [HomePage],
   endpoints: [backupEndpoint],
   plugins: [
     ...plugins,

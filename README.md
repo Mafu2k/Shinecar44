@@ -31,9 +31,9 @@ Wzór w `.env.example`, lokalne wartości w `.env.local`.
 
 ## Panel treści
 
-Oferty specjalne, zdjęcia i paski ogłoszeń edytuje się w osobnej aplikacji w `cms/` (Payload CMS), wdrażanej jako osobny projekt Vercel. Strona czyta z niej opublikowane treści i działa dalej, gdy panel nie odpowiada (pokazuje wtedy treści zapasowe z `src/content/`). Wdrożenie, konta, kopie zapasowe: [cms/README.md](cms/README.md).
+Oferty specjalne, realizacje, układ strony głównej, zdjęcia i paski ogłoszeń edytuje się w osobnej aplikacji w `cms/` (Payload CMS), wdrażanej jako osobny projekt Vercel. Strona czyta z niej opublikowane treści i działa dalej, gdy panel nie odpowiada (pokazuje wtedy treści zapasowe z `src/content/`, a stronę główną w dzisiejszym układzie). Wdrożenie, konta, kopie zapasowe: [cms/README.md](cms/README.md).
 
-Strona potrzebuje dwóch zmiennych, żeby czytać z panelu: `CMS_URL` (adres panelu) i `CMS_API_KEY` (klucz API konta „strona”). Do odświeżania po zmianach potrzebuje też `REVALIDATE_SECRET`, takiego samego jak w panelu.
+Strona potrzebuje dwóch zmiennych, żeby czytać z panelu: `CMS_URL` (adres panelu) i `CMS_API_KEY` (klucz API konta „strona”). Do odświeżania po zmianach potrzebuje też `REVALIDATE_SECRET`, takiego samego jak w panelu. Na produkcji wymagana jest też `CMS_SNAPSHOT_URL`, adres pliku migawki (patrz niżej). Lokalnie może być pusta.
 
 Oba programy lokalnie (dwa terminale, wymagany lokalny Postgres opisany w `cms/README.md`):
 
@@ -44,6 +44,12 @@ cd cms && npm ci && npm run dev
 # strona: http://localhost:3000
 CMS_URL=http://localhost:3100 CMS_API_KEY=<klucz> REVALIDATE_SECRET=<sekret> npm run dev
 ```
+
+### Migawka treści
+
+Panel po każdej zmianie zapisuje plik `migawka/tresci.json` z ostatnią opublikowaną treścią (oferty, paski, realizacje, strona główna). Strona czyta treść w kolejności: panel, potem migawka spod `CMS_SNAPSHOT_URL`, a dopiero gdy i jej brak, treści zapasowe z `src/content/`. Dzięki temu awaria panelu nie cofa strony do wersji sprzed zmian. Bez `CMS_SNAPSHOT_URL` każda chwilowa awaria albo zbyt wolny start panelu pokazuje na co najmniej pół minuty treści zapasowe i domyślny układ strony głównej, dlatego na produkcji ta zmienna jest wymagana. `npm run build` wypisuje ostrzeżenie, gdy `CMS_URL` i `CMS_API_KEY` są ustawione, a `CMS_SNAPSHOT_URL` nie (budowanie idzie dalej). Skąd wziąć adres pliku: [cms/README.md](cms/README.md).
+
+Lokalna weryfikacja całości: `npm run lint && npm run typecheck && npm test && npm run build && npm run e2e`, a w `cms/`: `npm test && npm run typecheck && npm run build && npm run e2e`.
 
 ## Gałęzie
 

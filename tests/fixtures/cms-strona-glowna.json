@@ -1,0 +1,667 @@
+{
+  "id": 1,
+  "bloki": [
+    {
+      "id": "blok-naglowek",
+      "blockName": null,
+      "blockType": "naglowek",
+      "ukryty": false,
+      "tlo": "czarne",
+      "zdjecie": {
+        "id": 41,
+        "alt": "Hala studia z autem na podnośniku",
+        "updatedAt": "2026-12-21T14:15:25.119Z",
+        "createdAt": "2026-12-21T14:15:25.118Z",
+        "deletedAt": null,
+        "url": "/api/media/file/hala.webp",
+        "thumbnailURL": null,
+        "filename": "hala.webp",
+        "mimeType": "image/webp",
+        "filesize": 90000,
+        "width": 2400,
+        "height": 1350,
+        "focalX": 30,
+        "focalY": 70,
+        "sizes": {
+          "w480": {
+            "url": "/api/media/file/hala-480.webp",
+            "width": 480,
+            "height": 270,
+            "mimeType": "image/webp",
+            "filesize": 9000,
+            "filename": "hala-480.webp"
+          },
+          "w1600": {
+            "url": "/api/media/file/hala-1600.webp",
+            "width": 1600,
+            "height": 900,
+            "mimeType": "image/webp",
+            "filesize": 40000,
+            "filename": "hala-1600.webp"
+          },
+          "w2400": {
+            "url": null,
+            "width": null,
+            "height": null,
+            "mimeType": null,
+            "filesize": null,
+            "filename": null
+          }
+        }
+      },
+      "tytul": "Lakier jak\nz salonu",
+      "podtytul": "Studio detailingu w Knurowie",
+      "opis": "Korekta, ceramika i folie PPF.",
+      "przyciski": [
+        {
+          "id": "p1",
+          "link": {
+            "rodzaj": "telefon",
+            "sciezka": null,
+            "oferta": null,
+            "url": "+48 537 897 951",
+            "etykieta": null
+          }
+        },
+        {
+          "id": "p2",
+          "link": {
+            "rodzaj": "oferta",
+            "sciezka": null,
+            "oferta": {
+              "id": 5,
+              "adres": "zimowa-ceramika",
+              "od": "2026-12-01T00:00:00.000Z",
+              "do": "2027-01-31T23:00:00.000Z",
+              "tytul": "Zimowa ceramika"
+            },
+            "url": null,
+            "etykieta": "Zimowa oferta"
+          }
+        },
+        {
+          "id": "p3",
+          "link": {
+            "rodzaj": "adres",
+            "sciezka": null,
+            "oferta": null,
+            "url": "javascript:alert(1)",
+            "etykieta": "Zły"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blok-uslugi",
+      "blockName": null,
+      "blockType": "uslugi",
+      "ukryty": false,
+      "tlo": "czarne",
+      "tytul": "Co robimy"
+    },
+    {
+      "id": "blok-opinie-ukryte",
+      "blockName": null,
+      "blockType": "opinie",
+      "ukryty": true,
+      "tlo": "sciana"
+    },
+    {
+      "id": "blok-nieznany",
+      "blockName": null,
+      "blockType": "kalkulator",
+      "ukryty": false,
+      "tlo": "ciemne"
+    },
+    {
+      "id": "blok-naglowek-bez-zdjecia",
+      "blockName": null,
+      "blockType": "naglowek",
+      "ukryty": false,
+      "tlo": "czarne",
+      "zdjecie": 77,
+      "tytul": "Bez zdjęcia",
+      "podtytul": null,
+      "opis": null,
+      "przyciski": []
+    },
+    {
+      "id": "blok-o-nas",
+      "blockName": null,
+      "blockType": "o-nas",
+      "ukryty": false,
+      "tlo": "ciemne",
+      "zdjecie": null,
+      "tytul": "Kim jesteśmy",
+      "akapity": [
+        {
+          "id": "a1",
+          "tekst": "Pierwszy akapit."
+        },
+        {
+          "id": "a2",
+          "tekst": "  "
+        },
+        {
+          "id": "a3",
+          "tekst": "Drugi akapit."
+        }
+      ],
+      "filary": [
+        {
+          "id": "f1",
+          "tytul": "Sprzęt",
+          "tekst": "Najnowszy"
+        },
+        {
+          "id": "f2",
+          "tytul": "Chemia",
+          "tekst": null
+        }
+      ],
+      "przycisk": {
+        "rodzaj": "adres",
+        "sciezka": null,
+        "oferta": null,
+        "url": "https://www.instagram.com/shine_car44/"
+      }
+    },
+    {
+      "id": "blok-realizacje",
+      "blockName": null,
+      "blockType": "realizacje",
+      "ukryty": false,
+      "tlo": "sciana",
+      "tytul": "Nasze auta",
+      "liczba": 2,
+      "uklad": "rowno"
+    },
+    {
+      "id": "blok-zacheta",
+      "blockName": null,
+      "blockType": "zacheta",
+      "ukryty": false,
+      "tlo": "czarne",
+      "tytul": "Zadzwoń po termin",
+      "tekst": "Oddzwonimy jeszcze dziś."
+    },
+    {
+      "id": "blok-oferty",
+      "blockName": null,
+      "blockType": "oferty",
+      "ukryty": false,
+      "tlo": "czarne",
+      "tytul": null,
+      "liczba": 2
+    },
+    {
+      "id": "blok-voucher",
+      "blockName": null,
+      "blockType": "voucher",
+      "ukryty": false,
+      "tlo": "ciemne"
+    },
+    {
+      "id": "blok-sklep",
+      "blockName": null,
+      "blockType": "sklep",
+      "ukryty": false,
+      "tlo": "rozowe"
+    },
+    {
+      "id": "blok-kafelki-mozaika",
+      "blockName": null,
+      "blockType": "kafelki",
+      "ukryty": false,
+      "tlo": "sciana",
+      "tytul": "Czym się zajmujemy",
+      "uklad": "mozaika",
+      "kafelki": [
+        {
+          "id": "k1",
+          "zdjecie": {
+            "id": 51,
+            "alt": "Powłoka ceramiczna na masce",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/ceramika.webp",
+            "thumbnailURL": null,
+            "filename": "ceramika.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 40,
+            "focalY": 30,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/ceramika-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "ceramika-480.webp"
+              }
+            }
+          },
+          "tytul": "Powłoki ceramiczne",
+          "tekst": "Twarda warstwa ochronna na lata.",
+          "link": {
+            "rodzaj": "podstrona",
+            "sciezka": "/uslugi",
+            "oferta": null,
+            "url": null
+          },
+          "rozmiar": "szeroki"
+        },
+        {
+          "id": "k2",
+          "zdjecie": 52,
+          "tytul": "Zdjęcie w koszu",
+          "tekst": null,
+          "link": {
+            "rodzaj": "brak",
+            "sciezka": null,
+            "oferta": null,
+            "url": null
+          },
+          "rozmiar": "wysoki"
+        },
+        {
+          "id": "k3",
+          "zdjecie": {
+            "id": 53,
+            "alt": "Wnętrze po praniu",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/wnetrze.webp",
+            "thumbnailURL": null,
+            "filename": "wnetrze.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 50,
+            "focalY": 50,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/wnetrze-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "wnetrze-480.webp"
+              }
+            }
+          },
+          "tytul": "Pranie wnętrza",
+          "tekst": null,
+          "link": {
+            "rodzaj": "oferta",
+            "sciezka": null,
+            "oferta": {
+              "id": 5,
+              "adres": "zimowa-ceramika",
+              "od": "2026-12-01T00:00:00.000Z",
+              "do": "2027-01-31T23:00:00.000Z",
+              "tytul": "Zimowa ceramika"
+            },
+            "url": null
+          },
+          "rozmiar": "wysoki"
+        },
+        {
+          "id": "k4",
+          "zdjecie": {
+            "id": 54,
+            "alt": "Folia PPF na zderzaku",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/folia.webp",
+            "thumbnailURL": null,
+            "filename": "folia.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 50,
+            "focalY": 50,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/folia-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "folia-480.webp"
+              }
+            }
+          },
+          "tytul": "Folia PPF",
+          "tekst": null,
+          "link": {
+            "rodzaj": "adres",
+            "sciezka": null,
+            "oferta": null,
+            "url": "javascript:alert(1)"
+          },
+          "rozmiar": "olbrzymi"
+        }
+      ]
+    },
+    {
+      "id": "blok-kafelki-kolumny",
+      "blockName": null,
+      "blockType": "kafelki",
+      "ukryty": false,
+      "tlo": "ciemne",
+      "tytul": null,
+      "uklad": "kolumny-2",
+      "kafelki": [
+        {
+          "id": "c1",
+          "zdjecie": {
+            "id": 55,
+            "alt": "Polerka na lakierze",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/polerka.webp",
+            "thumbnailURL": null,
+            "filename": "polerka.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 50,
+            "focalY": 50,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/polerka-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "polerka-480.webp"
+              }
+            }
+          },
+          "tytul": "Korekta lakieru",
+          "tekst": null,
+          "link": {
+            "rodzaj": "brak",
+            "sciezka": null,
+            "oferta": null,
+            "url": null
+          },
+          "rozmiar": "szeroki"
+        },
+        {
+          "id": "c2",
+          "zdjecie": {
+            "id": 56,
+            "alt": "Czysta felga",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/felga.webp",
+            "thumbnailURL": null,
+            "filename": "felga.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 50,
+            "focalY": 50,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/felga-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "felga-480.webp"
+              }
+            }
+          },
+          "tytul": "Felgi",
+          "tekst": null,
+          "link": {
+            "rodzaj": "telefon",
+            "sciezka": null,
+            "oferta": null,
+            "url": "+48 537 897 951"
+          },
+          "rozmiar": "wysoki"
+        }
+      ]
+    },
+    {
+      "id": "blok-kafelki-za-malo",
+      "blockName": null,
+      "blockType": "kafelki",
+      "ukryty": false,
+      "tlo": "ciemne",
+      "tytul": "Za mało",
+      "uklad": "kolumny-3",
+      "kafelki": [
+        {
+          "id": "m1",
+          "zdjecie": {
+            "id": 57,
+            "alt": "Jedyny kafelek",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/jeden.webp",
+            "thumbnailURL": null,
+            "filename": "jeden.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 50,
+            "focalY": 50,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/jeden-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "jeden-480.webp"
+              }
+            }
+          },
+          "tytul": "Jedyny",
+          "tekst": null,
+          "link": {
+            "rodzaj": "brak",
+            "sciezka": null,
+            "oferta": null,
+            "url": null
+          },
+          "rozmiar": "zwykly"
+        },
+        {
+          "id": "m2",
+          "zdjecie": 58,
+          "tytul": "W koszu",
+          "tekst": null,
+          "link": {
+            "rodzaj": "brak",
+            "sciezka": null,
+            "oferta": null,
+            "url": null
+          },
+          "rozmiar": "zwykly"
+        },
+        {
+          "id": "m3",
+          "zdjecie": {
+            "id": 59,
+            "alt": "Bez tytułu",
+            "updatedAt": "2026-12-21T14:15:25.119Z",
+            "createdAt": "2026-12-21T14:15:25.118Z",
+            "deletedAt": null,
+            "url": "/api/media/file/bez-tytulu.webp",
+            "thumbnailURL": null,
+            "filename": "bez-tytulu.webp",
+            "mimeType": "image/webp",
+            "filesize": 50000,
+            "width": 1600,
+            "height": 2000,
+            "focalX": 50,
+            "focalY": 50,
+            "sizes": {
+              "w480": {
+                "url": "/api/media/file/bez-tytulu-480.webp",
+                "width": 480,
+                "height": 600,
+                "mimeType": "image/webp",
+                "filesize": 5000,
+                "filename": "bez-tytulu-480.webp"
+              }
+            }
+          },
+          "tytul": "  ",
+          "tekst": null,
+          "link": {
+            "rodzaj": "brak",
+            "sciezka": null,
+            "oferta": null,
+            "url": null
+          },
+          "rozmiar": "zwykly"
+        }
+      ]
+    },
+    {
+      "id": "blok-zdjecie-z-tekstem",
+      "blockName": null,
+      "blockType": "zdjecie-z-tekstem",
+      "ukryty": false,
+      "tlo": "sciana",
+      "zdjecie": {
+        "id": 61,
+        "alt": "Studio od środka",
+        "updatedAt": "2026-12-21T14:15:25.119Z",
+        "createdAt": "2026-12-21T14:15:25.118Z",
+        "deletedAt": null,
+        "url": "/api/media/file/studio.webp",
+        "thumbnailURL": null,
+        "filename": "studio.webp",
+        "mimeType": "image/webp",
+        "filesize": 50000,
+        "width": 2000,
+        "height": 1500,
+        "focalX": 20,
+        "focalY": 60,
+        "sizes": {
+          "w480": {
+            "url": "/api/media/file/studio-480.webp",
+            "width": 480,
+            "height": 360,
+            "mimeType": "image/webp",
+            "filesize": 5000,
+            "filename": "studio-480.webp"
+          }
+        }
+      },
+      "strona": "prawo",
+      "tytul": "Jak pracujemy",
+      "akapity": [
+        {
+          "id": "z1",
+          "tekst": "Najpierw oględziny."
+        },
+        {
+          "id": "z2",
+          "tekst": " "
+        },
+        {
+          "id": "z3",
+          "tekst": "Potem wycena."
+        }
+      ],
+      "przycisk": {
+        "rodzaj": "podstrona",
+        "sciezka": "/kontakt",
+        "oferta": null,
+        "url": null,
+        "etykieta": "Umów oględziny"
+      }
+    },
+    {
+      "id": "blok-baner",
+      "blockName": null,
+      "blockType": "baner",
+      "ukryty": false,
+      "tlo": "czarne",
+      "zdjecie": {
+        "id": 62,
+        "alt": "Auto w zimowym słońcu",
+        "updatedAt": "2026-12-21T14:15:25.119Z",
+        "createdAt": "2026-12-21T14:15:25.118Z",
+        "deletedAt": null,
+        "url": "/api/media/file/zima.webp",
+        "thumbnailURL": null,
+        "filename": "zima.webp",
+        "mimeType": "image/webp",
+        "filesize": 50000,
+        "width": 2400,
+        "height": 1029,
+        "focalX": 70,
+        "focalY": 40,
+        "sizes": {
+          "w480": {
+            "url": "/api/media/file/zima-480.webp",
+            "width": 480,
+            "height": 206,
+            "mimeType": "image/webp",
+            "filesize": 5000,
+            "filename": "zima-480.webp"
+          }
+        }
+      },
+      "haslo": "Zima nie musi boleć",
+      "opis": "Zabezpiecz lakier przed solą.",
+      "przycisk": {
+        "rodzaj": "oferta",
+        "sciezka": null,
+        "oferta": {
+          "id": 5,
+          "adres": "zimowa-ceramika",
+          "od": "2026-12-01T00:00:00.000Z",
+          "do": "2027-01-31T23:00:00.000Z",
+          "tytul": "Zimowa ceramika"
+        },
+        "url": null,
+        "etykieta": "Sprawdź ofertę"
+      }
+    },
+    {
+      "id": "blok-baner-w-koszu",
+      "blockName": null,
+      "blockType": "baner",
+      "ukryty": false,
+      "tlo": "czarne",
+      "zdjecie": 63,
+      "haslo": "Baner bez zdjęcia",
+      "opis": null,
+      "przycisk": {
+        "rodzaj": "brak",
+        "sciezka": null,
+        "oferta": null,
+        "url": null
+      }
+    }
+  ],
+  "_status": "published",
+  "updatedAt": "2026-12-21T15:00:00.000Z",
+  "createdAt": "2026-12-21T14:00:00.000Z",
+  "globalType": "strona-glowna"
+}

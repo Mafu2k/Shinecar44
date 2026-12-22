@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { VOUCHER } from "@/content/voucher";
+import { cmsCacheLife, type CmsResult } from "@/lib/cms/cache";
 import { cmsConfigured, cmsGet } from "@/lib/cms/client";
+import { readWithSnapshot } from "@/lib/cms/snapshot";
 import { isWithinWindow } from "@/lib/cms/schedule";
 import { docsListSchema, toOffer, type Offer } from "@/lib/cms/schemas";
 
@@ -45,28 +47,32 @@ export function parseOffers(json: unknown): Offer[] {
   return list.data.docs.map(toOffer).filter((offer): offer is Offer => offer !== null);
 }
 
-export async function fetchOffers(): Promise<Offer[]> {
-  if (!cmsConfigured()) return FALLBACK_OFFERS;
-  const json = await cmsGet(OFFERS_QUERY);
-  if (json === null || !docsListSchema.safeParse(json).success) {
-    throw new Error("Panel nie zwrócił listy ofert.");
-  }
-  return parseOffers(json);
+function parseOffersList(json: unknown): Offer[] | null {
+  return docsListSchema.safeParse(json).success ? parseOffers(json) : null;
 }
 
-export async function getOffersCached(): Promise<Offer[]> {
+export async function fetchOffers(): Promise<Offer[]> {
+  if (!cmsConfigured()) return FALLBACK_OFFERS;
+  const offers = parseOffersList(await cmsGet(OFFERS_QUERY));
+  if (offers === null) throw new Error("Panel nie zwrócił listy ofert.");
+  return offers;
+}
+
+export async function getOffersCached(): Promise<CmsResult<Offer[]>> {
   "use cache";
   cacheTag(OFFERS_TAG);
-  cacheLife({ stale: 60, revalidate: 300, expire: 86400 });
-  return fetchOffers();
+  const result = await readWithSnapshot({
+    panel: fetchOffers,
+    key: "oferty",
+    parse: parseOffersList,
+    fallback: FALLBACK_OFFERS,
+  });
+  cacheLife(cmsCacheLife(result.source));
+  return result;
 }
 
 export async function getOffers(): Promise<Offer[]> {
-  try {
-    return await getOffersCached();
-  } catch {
-    return FALLBACK_OFFERS;
-  }
+  return (await getOffersCached()).data;
 }
 
 export async function getActiveOffers(now: Date): Promise<Offer[]> {

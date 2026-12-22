@@ -23,7 +23,6 @@ async function resolvePlaceId(key: string): Promise<string | null> {
 
 export async function getGoogleReviews(): Promise<GoogleReviewsData | null> {
   "use cache";
-  // Google's terms allow keeping Places content for up to 30 days; a daily refresh stays well inside that.
   cacheLife("days");
   const key = process.env.GOOGLE_PLACES_API_KEY?.trim();
   if (!key) return null;

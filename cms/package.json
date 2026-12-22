@@ -12,6 +12,7 @@
     "vercel-build": "npm run migrate && npm run build",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start --port 3100",
     "test": "vitest run",
+    "e2e": "playwright test --trace off",
     "typecheck": "tsc --noEmit",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed.ts",
     "kopia:odszyfruj": "node --no-warnings --env-file-if-exists=.env scripts/odszyfruj-kopie.mjs",
@@ -44,6 +45,7 @@
     "sharp": "0.35.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",

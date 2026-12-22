@@ -1,29 +1,37 @@
 import Link from "next/link";
 import { SITE } from "@/data/site";
+import { HOME } from "@/content/home";
 import { IconArrow, IconPhone } from "@/components/icons";
 
+const BACKGROUND = { czerwone: "bg-red", ciemne: "bg-ink", czarne: "bg-void" } as const;
+
 export function CtaBand({
-  title = "Policz orientacyjną cenę dla swojego auta",
-  text = "Zaznacz usługi, wybierz rozmiar auta i wyślij nam wycenę jednym kliknięciem. Oddzwonimy i potwierdzimy termin.",
+  title = HOME.cta.title,
+  text = HOME.cta.text,
   href = "/kalkulator",
+  background = "czerwone",
 }: {
   title?: string;
   text?: string;
   href?: string;
+  background?: keyof typeof BACKGROUND;
 }) {
+  const red = background === "czerwone";
   return (
-    <section className="relative overflow-hidden bg-red text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 -right-24 w-2/3 bg-red-deep [clip-path:polygon(28%_0,100%_0,100%_100%,0_100%)]"
-      />
+    <section className={`relative overflow-hidden ${BACKGROUND[background]} text-white`}>
+      {red ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 -right-24 w-2/3 bg-red-deep [clip-path:polygon(28%_0,100%_0,100%_100%,0_100%)]"
+        />
+      ) : null}
       <div className="relative mx-auto grid max-w-7xl gap-8 px-5 py-16 md:grid-cols-[1.4fr_1fr] md:items-center md:px-8 md:py-20">
         <div>
           <h2 className="display text-4xl md:text-5xl">{title}</h2>
-          <p className="mt-4 max-w-xl text-lg text-white/90">{text}</p>
+          <p className={`mt-4 max-w-xl text-lg ${red ? "text-white/90" : "text-mist"}`}>{text}</p>
         </div>
         <div className="flex flex-wrap gap-3 md:justify-end">
-          <Link href={href} className="btn btn-ink">
+          <Link href={href} className={`btn ${red ? "btn-ink" : "btn-red"}`}>
             Otwórz kalkulator <IconArrow />
           </Link>
           <a href={SITE.phoneHref} data-place="cta-band" className="btn bg-white text-ink hover:bg-wall-deep">

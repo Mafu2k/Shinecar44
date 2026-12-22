@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { missingSnapshotWarning } from "./src/lib/cms/client";
 
 type RemotePattern = NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]>[number];
 
@@ -52,4 +54,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const WARNED_ENV = "SHINECAR_MIGAWKA_OSTRZEZENIE";
+
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD && !process.env[WARNED_ENV]) {
+    const warning = missingSnapshotWarning();
+    if (warning) {
+      console.warn(warning);
+      process.env[WARNED_ENV] = "1";
+    }
+  }
+  return nextConfig;
+}

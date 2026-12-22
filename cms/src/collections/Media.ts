@@ -6,7 +6,7 @@ import { ALLOWED_IMAGE_TYPES, NOT_AN_IMAGE_MESSAGE, sniffImage } from "../securi
 
 export const MEDIA_SLUG = "media";
 
-const notify = notifyHooks(["oferty", "paski"]);
+const notify = notifyHooks(["oferty", "paski", "realizacje", "strona-glowna"]);
 
 export const MAX_UPLOAD_BYTES = 4_000_000;
 
@@ -71,8 +71,13 @@ export const Media: CollectionConfig = {
       maxLength: 150,
       admin: {
         description:
-          "Opisz, co widać na zdjęciu, np. Mazda MX-5 po korekcie lakieru. Pomaga to Google i osobom niewidomym.",
+          "Opisz, co widać na zdjęciu, np. Mazda MX-5 po korekcie lakieru.",
       },
+    },
+    {
+      name: "podgladKadrow",
+      type: "ui",
+      admin: { components: { Field: "/components/CropPreview#CropPreview" } },
     },
   ],
 };

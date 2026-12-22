@@ -5,7 +5,7 @@ const cache = vi.hoisted(() => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
 vi.mock("next/cache", () => cache);
 import { SITE, shopLink } from "@/data/site";
 import { VOUCHER } from "@/content/voucher";
-import { cmsGet } from "@/lib/cms/client";
+import { CMS_TIMEOUT_MS, cmsGet } from "@/lib/cms/client";
 import { FALLBACK_OFFERS, OFFERS_QUERY, fetchOffers, getOffers, getOffersCached, parseOffers } from "@/lib/cms/offers";
 import { daysLeft, isWithinWindow } from "@/lib/cms/schedule";
 
@@ -201,11 +201,16 @@ describe("cmsGet i getOffers", () => {
 
   it("oferty idą przez cache z tagiem oferty", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json(fixture)));
-    expect(await getOffersCached()).toHaveLength(1);
+    cache.cacheLife.mockClear();
+    const result = await getOffersCached();
+    expect(result.source).toBe("panel");
+    expect(result.data).toHaveLength(1);
     expect(cache.cacheTag).toHaveBeenCalledWith("oferty");
+    expect(cache.cacheLife).toHaveBeenCalledTimes(1);
+    expect(cache.cacheLife).toHaveBeenCalledWith({ stale: 60, revalidate: 300, expire: 86400 });
   });
 
-  it("awaria panelu: funkcja z cache rzuca (zapas nie trafia do cache), zapas dopiero poza nią", async () => {
+  it("awaria panelu bez migawki: wpis w cache to zapas z krótkim czasem życia, a nie błąd", async () => {
     const failures = [
       vi.fn(async () => { throw new TypeError("fetch failed"); }),
       vi.fn(async () => Response.json({ errors: [] }, { status: 500 })),
@@ -214,15 +219,19 @@ describe("cmsGet i getOffers", () => {
     ];
     for (const failure of failures) {
       vi.stubGlobal("fetch", failure);
+      cache.cacheLife.mockClear();
       await expect(fetchOffers()).rejects.toThrow();
-      await expect(getOffersCached()).rejects.toThrow();
+      expect(await getOffersCached()).toEqual({ data: FALLBACK_OFFERS, source: "zapas" });
+      expect(cache.cacheTag).toHaveBeenCalledWith("oferty");
+      expect(cache.cacheLife).toHaveBeenLastCalledWith({ stale: 60, revalidate: 30, expire: 300 });
       expect(await getOffers()).toBe(FALLBACK_OFFERS);
     }
   });
 
-  it("bez skonfigurowanego panelu zapas jest wynikiem, a nie błędem (nic do ponawiania)", async () => {
+  it("bez skonfigurowanego panelu zapas jest wynikiem, a nie błędem", async () => {
     vi.stubEnv("CMS_URL", "");
-    await expect(getOffersCached()).resolves.toBe(FALLBACK_OFFERS);
+    await expect(fetchOffers()).resolves.toBe(FALLBACK_OFFERS);
+    await expect(getOffersCached()).resolves.toEqual({ data: FALLBACK_OFFERS, source: "zapas" });
   });
 
   it("panel bez ofert to pusta lista, nie zapas", async () => {
@@ -242,15 +251,23 @@ describe("cmsGet i getOffers", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("panel zawieszony na 10 s: zapas w mniej niż 3,5 s", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => setTimeout(() => resolve(Response.json(fixture)), 10_000))));
+  it("panel budzi się 5 s (zimny start): odczyt w tle czeka i zapisuje treść z panelu, nie zapas", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => setTimeout(() => resolve(Response.json(fixture)), 5_000))));
+    const result = await getOffersCached();
+    expect(result.source).toBe("panel");
+    expect(result.data.map((o) => o.slug)).toEqual(["rabat-20-na-pranie-tapicerki-do-niedzieli"]);
+  }, 8000);
+
+  it("panel zawieszony na 12 s: zapas po 8 s", async () => {
+    expect(CMS_TIMEOUT_MS).toBe(8000);
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => setTimeout(() => resolve(Response.json(fixture)), 12_000))));
     const started = performance.now();
     const offers = await getOffers();
     const elapsed = performance.now() - started;
     expect(offers).toBe(FALLBACK_OFFERS);
-    expect(elapsed).toBeLessThan(3500);
-    expect(elapsed).toBeGreaterThanOrEqual(2900);
-  }, 6000);
+    expect(elapsed).toBeLessThan(8500);
+    expect(elapsed).toBeGreaterThanOrEqual(7900);
+  }, 11000);
 
   it("błąd sieci, status inny niż 200 albo zły JSON: zapas", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));

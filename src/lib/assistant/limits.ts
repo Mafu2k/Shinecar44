@@ -42,7 +42,6 @@ export function validateChatRequest(body: unknown): ChatRequestCheck {
 }
 
 export function createRateLimiter({ windowMs, max }: { windowMs: number; max: number }) {
-  // Per-instance memory: on serverless each instance counts separately, so this only blunts bursts.
   const hits = new Map<string, number[]>();
   return (key: string, now: number = Date.now()): boolean => {
     const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);

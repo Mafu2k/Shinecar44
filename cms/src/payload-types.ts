@@ -60,6 +60,7 @@ export interface Config {
     media: Media;
     oferty: Oferty;
     paski: Paski;
+    realizacje: Realizacje;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -73,6 +74,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     oferty: OfertySelect<false> | OfertySelect<true>;
     paski: PaskiSelect<false> | PaskiSelect<true>;
+    realizacje: RealizacjeSelect<false> | RealizacjeSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -83,8 +85,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'strona-glowna': StronaGlowna;
+  };
+  globalsSelect: {
+    'strona-glowna': StronaGlownaSelect<false> | StronaGlownaSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -323,6 +329,22 @@ export interface Paski {
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
+export interface Realizacje {
+  id: number;
+  _order?: string | null;
+  tytul: string;
+  auto: string;
+  zdjecia: (number | Media)[];
+  uslugi: {
+    nazwa: string;
+    id?: string | null;
+  }[];
+  naGlownej?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
 export interface TotpAttempt {
   id: string;
   attempts: number;
@@ -363,6 +385,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'paski';
         value: number | Paski;
+      } | null)
+    | ({
+        relationTo: 'realizacje';
+        value: number | Realizacje;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -572,6 +598,23 @@ export interface PaskiSelect<T extends boolean = true> {
   deletedAt?: T;
   _status?: T;
 }
+export interface RealizacjeSelect<T extends boolean = true> {
+  _order?: T;
+  tytul?: T;
+  auto?: T;
+  zdjecia?: T;
+  uslugi?:
+    | T
+    | {
+        nazwa?: T;
+        id?: T;
+      };
+  naGlownej?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
 export interface TotpAttemptsSelect<T extends boolean = true> {
   id?: T;
   attempts?: T;
@@ -600,6 +643,449 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+export interface StronaGlowna {
+  id: number;
+  bloki: (
+    | {
+        ukryty?: boolean | null;
+        tlo: 'czarne' | 'ciemne';
+        zdjecie: number | Media;
+        tytul: string;
+        podtytul?: string | null;
+        opis?: string | null;
+        przyciski?:
+          | {
+              link: {
+                rodzaj: 'brak' | 'podstrona' | 'oferta' | 'telefon' | 'adres';
+                sciezka?:
+                  | (
+                      | '/'
+                      | '/uslugi'
+                      | '/kalkulator'
+                      | '/oferty'
+                      | '/realizacje'
+                      | '/voucher'
+                      | '/sklep'
+                      | '/kontakt'
+                      | '/o-nas'
+                      | '/polityka-prywatnosci'
+                    )
+                  | null;
+                oferta?: (number | null) | Oferty;
+                url?: string | null;
+                etykieta?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'naglowek';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'czarne';
+        tytul?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'uslugi';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'czarne' | 'ciemne';
+        tytul?: string | null;
+        liczba: number;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'oferty';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        zdjecie?: (number | null) | Media;
+        tytul?: string | null;
+        akapity: {
+          tekst: string;
+          id?: string | null;
+        }[];
+        filary?:
+          | {
+              tytul: string;
+              tekst?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        przycisk: {
+          rodzaj: 'brak' | 'podstrona' | 'oferta' | 'telefon' | 'adres';
+          sciezka?:
+            | (
+                | '/'
+                | '/uslugi'
+                | '/kalkulator'
+                | '/oferty'
+                | '/realizacje'
+                | '/voucher'
+                | '/sklep'
+                | '/kontakt'
+                | '/o-nas'
+                | '/polityka-prywatnosci'
+              )
+            | null;
+          oferta?: (number | null) | Oferty;
+          url?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'o-nas';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        tytul?: string | null;
+        liczba: number;
+        uklad: 'schodki' | 'rowno';
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'realizacje';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'czerwone' | 'ciemne' | 'czarne';
+        tytul?: string | null;
+        tekst?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'zacheta';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'opinie';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'voucher';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'sklep';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        tytul?: string | null;
+        uklad: 'kolumny-2' | 'kolumny-3' | 'kolumny-4' | 'mozaika';
+        kafelki: {
+          zdjecie: number | Media;
+          tytul: string;
+          tekst?: string | null;
+          link: {
+            rodzaj: 'brak' | 'podstrona' | 'oferta' | 'telefon' | 'adres';
+            sciezka?:
+              | (
+                  | '/'
+                  | '/uslugi'
+                  | '/kalkulator'
+                  | '/oferty'
+                  | '/realizacje'
+                  | '/voucher'
+                  | '/sklep'
+                  | '/kontakt'
+                  | '/o-nas'
+                  | '/polityka-prywatnosci'
+                )
+              | null;
+            oferta?: (number | null) | Oferty;
+            url?: string | null;
+          };
+          rozmiar?: ('zwykly' | 'szeroki' | 'wysoki') | null;
+          id?: string | null;
+        }[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'kafelki';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        zdjecie: number | Media;
+        strona: 'lewo' | 'prawo';
+        tytul: string;
+        akapity: {
+          tekst: string;
+          id?: string | null;
+        }[];
+        przycisk: {
+          rodzaj: 'brak' | 'podstrona' | 'oferta' | 'telefon' | 'adres';
+          sciezka?:
+            | (
+                | '/'
+                | '/uslugi'
+                | '/kalkulator'
+                | '/oferty'
+                | '/realizacje'
+                | '/voucher'
+                | '/sklep'
+                | '/kontakt'
+                | '/o-nas'
+                | '/polityka-prywatnosci'
+              )
+            | null;
+          oferta?: (number | null) | Oferty;
+          url?: string | null;
+          etykieta?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'zdjecie-z-tekstem';
+      }
+    | {
+        ukryty?: boolean | null;
+        tlo: 'ciemne' | 'sciana' | 'czarne';
+        zdjecie: number | Media;
+        haslo: string;
+        opis?: string | null;
+        przycisk: {
+          rodzaj: 'brak' | 'podstrona' | 'oferta' | 'telefon' | 'adres';
+          sciezka?:
+            | (
+                | '/'
+                | '/uslugi'
+                | '/kalkulator'
+                | '/oferty'
+                | '/realizacje'
+                | '/voucher'
+                | '/sklep'
+                | '/kontakt'
+                | '/o-nas'
+                | '/polityka-prywatnosci'
+              )
+            | null;
+          oferta?: (number | null) | Oferty;
+          url?: string | null;
+          etykieta?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'baner';
+      }
+  )[];
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+export interface StronaGlownaSelect<T extends boolean = true> {
+  bloki?:
+    | T
+    | {
+        naglowek?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              zdjecie?: T;
+              tytul?: T;
+              podtytul?: T;
+              opis?: T;
+              przyciski?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          rodzaj?: T;
+                          sciezka?: T;
+                          oferta?: T;
+                          url?: T;
+                          etykieta?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        uslugi?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              tytul?: T;
+              id?: T;
+              blockName?: T;
+            };
+        oferty?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              tytul?: T;
+              liczba?: T;
+              id?: T;
+              blockName?: T;
+            };
+        'o-nas'?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              zdjecie?: T;
+              tytul?: T;
+              akapity?:
+                | T
+                | {
+                    tekst?: T;
+                    id?: T;
+                  };
+              filary?:
+                | T
+                | {
+                    tytul?: T;
+                    tekst?: T;
+                    id?: T;
+                  };
+              przycisk?:
+                | T
+                | {
+                    rodzaj?: T;
+                    sciezka?: T;
+                    oferta?: T;
+                    url?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        realizacje?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              tytul?: T;
+              liczba?: T;
+              uklad?: T;
+              id?: T;
+              blockName?: T;
+            };
+        zacheta?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              tytul?: T;
+              tekst?: T;
+              id?: T;
+              blockName?: T;
+            };
+        opinie?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              id?: T;
+              blockName?: T;
+            };
+        voucher?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              id?: T;
+              blockName?: T;
+            };
+        sklep?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              id?: T;
+              blockName?: T;
+            };
+        kafelki?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              tytul?: T;
+              uklad?: T;
+              kafelki?:
+                | T
+                | {
+                    zdjecie?: T;
+                    tytul?: T;
+                    tekst?: T;
+                    link?:
+                      | T
+                      | {
+                          rodzaj?: T;
+                          sciezka?: T;
+                          oferta?: T;
+                          url?: T;
+                        };
+                    rozmiar?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'zdjecie-z-tekstem'?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              zdjecie?: T;
+              strona?: T;
+              tytul?: T;
+              akapity?:
+                | T
+                | {
+                    tekst?: T;
+                    id?: T;
+                  };
+              przycisk?:
+                | T
+                | {
+                    rodzaj?: T;
+                    sciezka?: T;
+                    oferta?: T;
+                    url?: T;
+                    etykieta?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        baner?:
+          | T
+          | {
+              ukryty?: T;
+              tlo?: T;
+              zdjecie?: T;
+              haslo?: T;
+              opis?: T;
+              przycisk?:
+                | T
+                | {
+                    rodzaj?: T;
+                    sciezka?: T;
+                    oferta?: T;
+                    url?: T;
+                    etykieta?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 export interface CollectionsWidget {
   data?: {

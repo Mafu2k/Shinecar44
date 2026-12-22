@@ -132,12 +132,12 @@ describe("powiadamianie strony", () => {
     const [url, init] = calls[0] as [string, RequestInit];
     expect(url).toBe("http://localhost:3000/api/odswiez");
     expect(init.method).toBe("POST");
-    expect(init.body).toBe('{"tags":["oferty"]}');
+    expect(init.body).toBe('{"tags":["oferty","paski","strona-glowna"]}');
     const headers = init.headers as Record<string, string>;
     const ts = Number(headers["x-shine-timestamp"]);
     expect(Math.abs(ts - Date.now() / 1000)).toBeLessThan(10);
     expect(headers["x-shine-signature"]).toBe(
-      signRevalidation('{"tags":["oferty"]}', "test-revalidate-secret", ts),
+      signRevalidation('{"tags":["oferty","paski","strona-glowna"]}', "test-revalidate-secret", ts),
     );
     vi.unstubAllGlobals();
   });
@@ -191,6 +191,11 @@ describe("endpoint /api/kopia: zapis kopii", () => {
       data: { tekst: "Pasek z kosza", _status: "published" } as never,
     });
     await payload.update({ collection: "paski", id: bar.id, data: { deletedAt: new Date().toISOString() } as never });
+    await payload.updateGlobal({
+      slug: "strona-glowna",
+      draft: true,
+      data: { bloki: [{ blockType: "zacheta", tytul: "Szkic zachęty do kopii" }], _status: "draft" } as never,
+    });
 
     const res = await backupEndpoint.handler({
       headers: new Headers({ authorization: "Bearer test-cron-secret" }),
@@ -205,9 +210,10 @@ describe("endpoint /api/kopia: zapis kopii", () => {
     expect(existsSync(path.join(dir, "2026-11-01-abc.bin"))).toBe(false);
 
     const backup = JSON.parse(decryptBackup(readFileSync(path.join(dir, created[0]!)), KEY));
-    expect(Object.keys(backup).sort()).toEqual(["media", "oferty", "paski", "wykonano"]);
+    expect(Object.keys(backup).sort()).toEqual(["media", "oferty", "paski", "realizacje", "strona-glowna", "wykonano"]);
     expect(JSON.stringify(backup.oferty)).toContain("Nowszy szkic oferty");
     expect(JSON.stringify(backup.paski)).toContain("Pasek z kosza");
     expect(JSON.stringify(backup.media)).toContain("Zdjęcie do kopii");
+    expect(JSON.stringify(backup["strona-glowna"])).toContain("Szkic zachęty do kopii");
   });
 });

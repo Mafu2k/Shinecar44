@@ -1,102 +1,25 @@
-import { ValidationError, type CollectionBeforeValidateHook, type CollectionConfig } from "payload";
+import type { CollectionConfig } from "payload";
 import { select, type SelectFieldValidation } from "payload/shared";
 import { canReadPublishedForSite, canReadVersions, canTrashOrOwnerDelete, isEditor } from "../access";
-import { isSafeUrl } from "../fields/cta";
+import { ROUTE_OPTIONS, linkField, sanitizeLinkHook } from "../fields/link";
 import { notifyHooks } from "../hooks/notify-site";
 import { forcePublishedForSite } from "../hooks/site-published-only";
-import { END_BEFORE_START_MESSAGE, OFFERS_SLUG } from "./Offers";
-import { STATIC_ROUTES } from "../../../src/data/site";
+import { END_BEFORE_START_MESSAGE } from "./Offers";
+
+export { ADDRESS_ERROR, PHONE_ERROR, ROUTE_OPTIONS, isSafeBarAddress, isSafePhone } from "../fields/link";
 
 export const BARS_SLUG = "paski";
 
 const notify = notifyHooks(["paski"]);
-
-export const COUNTDOWN_NEEDS_END_MESSAGE = "Odliczanie wymaga daty końca.";
-export const PAGES_REQUIRED_MESSAGE = "Wybierz co najmniej jedną stronę albo zaznacz „Na całej stronie”.";
-export const PHONE_ERROR = "Numer telefonu może zawierać tylko cyfry, spacje i znak + na początku, np. +48 537 897 951.";
-export const ADDRESS_ERROR =
-  "Adres musi zaczynać się od https:// albo być ścieżką na tej stronie (zaczynać się od /).";
-
-type Route = (typeof STATIC_ROUTES)[number] | "/oferty";
-
-const ROUTE_LABELS = {
-  "/": "Strona główna",
-  "/uslugi": "Usługi",
-  "/kalkulator": "Cennik (kalkulator)",
-  "/realizacje": "Realizacje",
-  "/voucher": "Voucher",
-  "/sklep": "Sklep",
-  "/kontakt": "Kontakt",
-  "/o-nas": "O nas",
-  "/polityka-prywatnosci": "Polityka prywatności",
-  "/oferty": "Oferty specjalne",
-} satisfies Record<Route, string>;
-
-const ROUTES: Route[] = [...new Set<Route>([...STATIC_ROUTES, "/oferty"])];
-export const ROUTE_OPTIONS = ROUTES.map((value) => ({ label: `${ROUTE_LABELS[value]} (${value})`, value }));
-
-type LinkKind = "brak" | "podstrona" | "oferta" | "telefon" | "adres";
-type Link = { rodzaj?: LinkKind | null; sciezka?: string | null; oferta?: unknown; url?: string | null };
-
-export function isSafePhone(value: string): boolean {
-  if (!/^\+?[0-9 ]+$/.test(value)) return false;
-  const digits = value.replace(/\D/g, "").length;
-  return digits >= 6 && digits <= 15;
-}
-
-export function isSafeBarAddress(value: string): boolean {
-  return isSafeUrl(value) && (value.startsWith("/") || /^https:\/\//i.test(value));
-}
-
-const LINK_FIELD: Record<LinkKind, keyof Link | null> = {
-  brak: null,
-  podstrona: "sciezka",
-  oferta: "oferta",
-  telefon: "url",
-  adres: "url",
-};
-
-const sanitizeLink: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
-  if (!data || !("link" in data)) return data;
-  const incoming = data.link as Link | null | undefined;
-  const link: Link = incoming === null ? {} : { ...((originalDoc?.link as Link | undefined) ?? {}), ...(incoming ?? {}) };
-  const kind: LinkKind = link.rodzaj && link.rodzaj in LINK_FIELD ? link.rodzaj : "brak";
-  const keep = LINK_FIELD[kind];
-  const clean: Link = { rodzaj: kind, sciezka: null, oferta: null, url: null };
-  if (keep) clean[keep] = link[keep] as never;
-
-  const url = typeof clean.url === "string" ? clean.url : "";
-  if (url) {
-    const error =
-      kind === "telefon" ? (isSafePhone(url) ? null : PHONE_ERROR) : isSafeBarAddress(url) ? null : ADDRESS_ERROR;
-    if (error) throw new ValidationError({ errors: [{ path: "link.url", message: error }] });
-  }
-  return { ...data, link: clean };
-};
-
-type LinkSibling = { rodzaj?: LinkKind | null } | undefined;
-
-const requiredForKind =
-  (kind: LinkKind | LinkKind[], message: string) =>
-  (value: unknown, { siblingData }: { siblingData: LinkSibling }) => {
-    const kinds = Array.isArray(kind) ? kind : [kind];
-    if (!siblingData?.rodzaj || !kinds.includes(siblingData.rodzaj)) return true;
-    const empty = value == null || value === "" || (Array.isArray(value) && value.length === 0);
-    return empty ? message : true;
-  };
-
-const validatePath: SelectFieldValidation = (value, args) => {
-  const required = requiredForKind("podstrona", "Wybierz podstronę, na którą ma prowadzić pasek.")(value, {
-    siblingData: args.siblingData as LinkSibling,
-  });
-  return required === true ? select(value, args) : required;
-};
 
 const validatePages: SelectFieldValidation = (value, args) => {
   const where = (args.siblingData as { gdzie?: string } | undefined)?.gdzie;
   if (where === "wybrane" && (!Array.isArray(value) || value.length === 0)) return PAGES_REQUIRED_MESSAGE;
   return select(value, args);
 };
+
+export const COUNTDOWN_NEEDS_END_MESSAGE = "Odliczanie wymaga daty końca.";
+export const PAGES_REQUIRED_MESSAGE = "Wybierz co najmniej jedną stronę albo zaznacz „Na całej stronie”.";
 
 export const Bars: CollectionConfig = {
   slug: BARS_SLUG,
@@ -112,7 +35,7 @@ export const Bars: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [forcePublishedForSite],
-    beforeValidate: [sanitizeLink],
+    beforeValidate: [sanitizeLinkHook("link")],
     afterChange: [notify.afterChange],
     afterDelete: [notify.afterDelete],
   },
@@ -149,60 +72,7 @@ export const Bars: CollectionConfig = {
                 description: "Krótko i konkretnie, np. „Rabat 10% na pranie tapicerki do niedzieli”. Do 90 znaków.",
               },
             },
-            {
-              name: "link",
-              type: "group",
-              label: "Link",
-              admin: { description: "Opcjonalnie. Po kliknięciu w pasek klient przejdzie we wskazane miejsce." },
-              fields: [
-                {
-                  name: "rodzaj",
-                  type: "radio",
-                  label: "Dokąd prowadzi pasek",
-                  defaultValue: "brak",
-                  required: true,
-                  options: [
-                    { label: "Nigdzie", value: "brak" },
-                    { label: "Podstrona", value: "podstrona" },
-                    { label: "Oferta specjalna", value: "oferta" },
-                    { label: "Telefon do studia", value: "telefon" },
-                    { label: "Inny adres", value: "adres" },
-                  ],
-                  admin: { layout: "horizontal" },
-                },
-                {
-                  name: "sciezka",
-                  type: "select",
-                  label: "Podstrona",
-                  options: ROUTE_OPTIONS,
-                  validate: validatePath,
-                  admin: { condition: (_, sibling) => sibling?.rodzaj === "podstrona" },
-                },
-                {
-                  name: "oferta",
-                  type: "relationship",
-                  relationTo: OFFERS_SLUG,
-                  label: "Oferta",
-                  validate: requiredForKind("oferta", "Wybierz ofertę, na którą ma prowadzić pasek."),
-                  admin: {
-                    description: "Pasek zniknie ze strony razem z ofertą, gdy ta się skończy.",
-                    condition: (_, sibling) => sibling?.rodzaj === "oferta",
-                  },
-                },
-                {
-                  name: "url",
-                  type: "text",
-                  label: "Numer telefonu albo adres",
-                  maxLength: 300,
-                  validate: requiredForKind(["telefon", "adres"], "Wpisz numer telefonu albo adres."),
-                  admin: {
-                    description:
-                      "Telefon: same cyfry, spacje i + na początku, np. +48 537 897 951. Adres: pełny, zaczynający się od https://, albo ścieżka na stronie, np. /voucher.",
-                    condition: (_, sibling) => sibling?.rodzaj === "telefon" || sibling?.rodzaj === "adres",
-                  },
-                },
-              ],
-            },
+            linkField({ label: "Link" }),
             {
               name: "ikona",
               type: "radio",

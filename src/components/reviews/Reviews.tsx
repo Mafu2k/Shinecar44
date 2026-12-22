@@ -14,18 +14,18 @@ type ReviewView = {
   photoUrl?: string | null;
 };
 
-function Stars({ rating, className = "" }: { rating: number; className?: string }) {
+function Stars({ rating, className = "", light = true }: { rating: number; className?: string; light?: boolean }) {
   const full = Math.round(rating);
   return (
     <span className={`flex gap-0.5 ${className}`} role="img" aria-label={`Ocena ${full} na 5`}>
       {Array.from({ length: 5 }, (_, i) => (
-        <IconStar key={i} className={i < full ? "text-red" : "text-ink/20"} />
+        <IconStar key={i} className={i < full ? "text-red" : light ? "text-ink/20" : "text-white/20"} />
       ))}
     </span>
   );
 }
 
-function Author({ review }: { review: ReviewView }) {
+function Author({ review, light }: { review: ReviewView; light: boolean }) {
   const name = <span className="font-bold">{review.author}</span>;
   return (
     <div className="mt-5 flex items-center gap-3">
@@ -46,30 +46,45 @@ function Author({ review }: { review: ReviewView }) {
         ) : (
           name
         )}
-        {review.when ? <span className="block text-sm text-graphite">{review.when}</span> : null}
+        {review.when ? (
+          <span className={`block text-sm ${light ? "text-graphite" : "text-fog"}`}>{review.when}</span>
+        ) : null}
       </div>
     </div>
   );
 }
 
-export async function Reviews() {
+const BACKGROUND = { sciana: "surface-wall", ciemne: "bg-ink", czarne: "bg-void" } as const;
+
+export async function Reviews({
+  headingId = "opinie-tytul",
+  sectionId = "opinie",
+  background = "sciana",
+}: {
+  headingId?: string;
+  sectionId?: string;
+  background?: keyof typeof BACKGROUND;
+} = {}) {
+  const light = background === "sciana";
   const live = await getGoogleReviews();
   const reviews: ReviewView[] = live?.reviews.length ? live.reviews : [...REVIEWS];
   const score = live ? formatRating(live.rating) : GOOGLE_RATING.score;
   const mapsUrl = live?.mapsUrl ?? SITE.googleMapsUrl;
 
   return (
-    <section id="opinie" aria-labelledby="opinie-tytul" className="surface-wall py-20 md:py-28">
+    <section id={sectionId} aria-labelledby={headingId} className={`${BACKGROUND[background]} py-20 md:py-28`}>
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <h2 id="opinie-tytul" className="display max-w-2xl text-4xl md:text-6xl">
+          <h2 id={headingId} className="display max-w-2xl text-4xl md:text-6xl">
             Co mówią klienci
           </h2>
           <a href={mapsUrl} target="_blank" rel="noopener" className="group flex items-center gap-4">
-            <span className="display tabular text-6xl text-red-deep">{score}</span>
+            <span className={`display tabular text-6xl ${light ? "text-red-deep" : "text-red-hot"}`}>{score}</span>
             <span>
-              <Stars rating={live?.rating ?? 5} />
-              <span className="mt-1 flex items-center gap-1.5 text-sm text-graphite group-hover:text-ink group-hover:underline">
+              <Stars rating={live?.rating ?? 5} light={light} />
+              <span
+                className={`mt-1 flex items-center gap-1.5 text-sm group-hover:underline ${light ? "text-graphite group-hover:text-ink" : "text-fog group-hover:text-white"}`}
+              >
                 <IconGoogle />
                 {live ? `${reviewCountLabel(live.count)} w Google` : GOOGLE_RATING.source}
               </span>
@@ -79,14 +94,14 @@ export async function Reviews() {
 
         <ul className="mt-12 columns-1 gap-8 md:columns-2 lg:columns-3">
           {reviews.map((r) => (
-            <li key={`${r.author}-${r.text.slice(0, 16)}`} className="mb-8 break-inside-avoid border-t-2 border-ink pt-5">
+            <li key={`${r.author}-${r.text.slice(0, 16)}`} className={`mb-8 break-inside-avoid border-t-2 pt-5 ${light ? "border-ink" : "border-white/30"}`}>
               <figure>
-                {r.rating ? <Stars rating={r.rating} className="mb-3 text-sm" /> : null}
+                {r.rating ? <Stars rating={r.rating} className="mb-3 text-sm" light={light} /> : null}
                 <blockquote>
                   <p className="text-lg leading-relaxed whitespace-pre-line">„{r.text}”</p>
                 </blockquote>
                 <figcaption>
-                  <Author review={r} />
+                  <Author review={r} light={light} />
                 </figcaption>
               </figure>
             </li>
@@ -94,7 +109,7 @@ export async function Reviews() {
         </ul>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <a href={mapsUrl} target="_blank" rel="noopener" className="btn btn-ink">
+          <a href={mapsUrl} target="_blank" rel="noopener" className={`btn ${light ? "btn-ink" : "btn-ghost"}`}>
             Wszystkie opinie w Google <IconArrow />
           </a>
           {live ? (
@@ -104,7 +119,7 @@ export async function Reviews() {
           ) : null}
         </div>
         {live ? (
-          <p className="mt-6 flex items-center gap-1.5 text-xs text-graphite">
+          <p className={`mt-6 flex items-center gap-1.5 text-xs ${light ? "text-graphite" : "text-fog"}`}>
             <IconGoogle /> Opinie i ocena pochodzą z wizytówki {SITE.name} w Mapach Google.
           </p>
         ) : null}

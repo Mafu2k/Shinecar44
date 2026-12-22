@@ -6,11 +6,13 @@ export function CmsPicture({
   sizes,
   className = "",
   priority = false,
+  fit = "cover",
 }: {
   image: CmsImage;
   sizes: string;
   className?: string;
   priority?: boolean;
+  fit?: "cover" | "contain";
 }) {
   const largest = image.sizes.at(-1);
   const src = largest?.url ?? image.url;
@@ -25,7 +27,7 @@ export function CmsPicture({
       height={height}
       sizes={sizes}
       preload={priority}
-      className={`object-cover ${className}`}
+      className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       style={{ objectPosition: `${image.focalX}% ${image.focalY}%` }}
     />
   );

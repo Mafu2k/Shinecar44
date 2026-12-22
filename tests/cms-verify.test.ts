@@ -58,12 +58,14 @@ describe("POST /api/odswiez", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("odświeża dozwolone tagi i pomija inne; stare treści od razu wygasają", async () => {
-    const res = await POST(signed('{"tags":["oferty","paski","uzytkownicy"]}'));
+    const res = await POST(signed('{"tags":["oferty","paski","realizacje","strona-glowna","uzytkownicy"]}'));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(revalidateTag.mock.calls).toEqual([
       ["oferty", { expire: 0 }],
       ["paski", { expire: 0 }],
+      ["realizacje", { expire: 0 }],
+      ["strona-glowna", { expire: 0 }],
     ]);
   });
 

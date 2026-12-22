@@ -203,7 +203,7 @@ describe("fetchBars i getBars", () => {
     expect(cache.cacheTag).toHaveBeenCalledWith("paski");
   });
 
-  it("awaria panelu: funkcja z cache rzuca (nie zapisuje pustej listy), getBars daje brak pasków", async () => {
+  it("awaria panelu bez migawki: wpis w cache to brak pasków z krótkim czasem życia, a nie błąd", async () => {
     const failures = [
       vi.fn(async () => { throw new TypeError("fetch failed"); }),
       vi.fn(async () => Response.json({ errors: [] }, { status: 500 })),
@@ -211,8 +211,10 @@ describe("fetchBars i getBars", () => {
     ];
     for (const failure of failures) {
       vi.stubGlobal("fetch", failure);
+      cache.cacheLife.mockClear();
       await expect(fetchBars()).rejects.toThrow();
-      await expect(getBarsCached()).rejects.toThrow();
+      expect(await getBarsCached()).toEqual({ data: [], source: "zapas" });
+      expect(cache.cacheLife).toHaveBeenLastCalledWith({ stale: 60, revalidate: 30, expire: 300 });
       expect(await getBars()).toEqual([]);
     }
   });
@@ -221,24 +223,25 @@ describe("fetchBars i getBars", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("CMS_URL", "");
-    await expect(getBarsCached()).resolves.toEqual([]);
+    await expect(fetchBars()).resolves.toEqual([]);
+    await expect(getBarsCached()).resolves.toEqual({ data: [], source: "zapas" });
     vi.stubEnv("CMS_URL", "https://panel.shinecar44.pl");
     vi.stubEnv("CMS_API_KEY", "");
-    await expect(getBarsCached()).resolves.toEqual([]);
+    await expect(getBarsCached()).resolves.toEqual({ data: [], source: "zapas" });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("pusta lista z panelu to brak pasków, a nie awaria", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, docs: [] })));
-    await expect(getBarsCached()).resolves.toEqual([]);
+    await expect(getBarsCached()).resolves.toEqual({ data: [], source: "panel" });
   });
 
   it("paski, które już się skończyły, nie trafiają do cache (ani do HTML bez JavaScriptu)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json(fixture)));
     vi.setSystemTime(new Date("2026-12-24T00:00:00Z"));
-    expect((await getBarsCached()).map((b) => b.id)).toEqual(["1", "3", "4", "5"]);
+    expect((await getBarsCached()).data.map((b) => b.id)).toEqual(["1", "3", "4", "5"]);
     vi.setSystemTime(new Date("2026-12-28T00:00:00Z"));
-    expect((await getBarsCached()).map((b) => b.id)).toEqual(["1", "3", "4"]);
+    expect((await getBarsCached()).data.map((b) => b.id)).toEqual(["1", "3", "4"]);
   });
 });
 

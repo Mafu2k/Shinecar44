@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { verifyRevalidation } from "@/lib/cms/verify";
 
-const REVALIDATE_TAGS = ["oferty", "paski"] as const;
+const REVALIDATE_TAGS = ["oferty", "paski", "realizacje", "strona-glowna"] as const;
 
 const MAX_BODY_BYTES = 4096;
 

@@ -10,7 +10,7 @@ import { CATEGORY_PAGE, type ServicePageSlug } from "../../../src/data/services"
 
 export const OFFERS_SLUG = "oferty";
 
-const notify = notifyHooks(["oferty"]);
+const notify = notifyHooks(["oferty", "paski", "strona-glowna"]);
 
 export const END_BEFORE_START_MESSAGE = "Data końca musi być późniejsza niż data początku.";
 
