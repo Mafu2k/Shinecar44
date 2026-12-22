@@ -5,8 +5,11 @@ import { ROUTE_OPTIONS, linkField, sanitizeLinkHook } from "../fields/link";
 import { notifyHooks } from "../hooks/notify-site";
 import { forcePublishedForSite } from "../hooks/site-published-only";
 import { END_BEFORE_START_MESSAGE } from "./Offers";
+import { newDocLabel } from "../fields/admin-labels";
+import { DATE_TIME_PICKER } from "../fields/date";
+import { hideDraftShells } from "../lib/draft-shells";
 
-export { ADDRESS_ERROR, PHONE_ERROR, ROUTE_OPTIONS, isSafeBarAddress, isSafePhone } from "../fields/link";
+export { ADDRESS_ERROR, ROUTE_OPTIONS, isSafeBarAddress } from "../fields/link";
 
 export const BARS_SLUG = "paski";
 
@@ -26,9 +29,11 @@ export const Bars: CollectionConfig = {
   labels: { singular: "Pasek ogłoszeń", plural: "Paski ogłoszeń" },
   orderable: true,
   trash: true,
-  versions: { drafts: true, maxPerDoc: 25 },
+  versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 25 },
   admin: {
     useAsTitle: "tekst",
+    baseFilter: hideDraftShells("paski"),
+    components: { edit: { beforeDocumentControls: newDocLabel("Nowy pasek ogłoszeń", "tekst") } },
     defaultColumns: ["tekst", "kolor", "animacja", "od", "do", "_status"],
     description:
       "Paski z krótkim ogłoszeniem u samej góry strony. Kilka aktywnych pasków zmienia się po kolei, w kolejności z tej listy.",
@@ -36,6 +41,7 @@ export const Bars: CollectionConfig = {
   hooks: {
     beforeOperation: [forcePublishedForSite],
     beforeValidate: [sanitizeLinkHook("link")],
+    beforeChange: [notify.beforeChange],
     afterChange: [notify.afterChange],
     afterDelete: [notify.afterDelete],
   },
@@ -165,7 +171,7 @@ export const Bars: CollectionConfig = {
                   admin: {
                     width: "50%",
                     description: "Puste = od razu po opublikowaniu.",
-                    date: { pickerAppearance: "dayAndTime" },
+                    date: { ...DATE_TIME_PICKER },
                   },
                 },
                 {
@@ -175,7 +181,7 @@ export const Bars: CollectionConfig = {
                   admin: {
                     width: "50%",
                     description: "Puste = pasek stały. O tej godzinie pasek znika ze strony.",
-                    date: { pickerAppearance: "dayAndTime" },
+                    date: { ...DATE_TIME_PICKER },
                   },
                   validate: (
                     value: string | Date | null | undefined,

@@ -210,7 +210,7 @@ describe("endpoint /api/kopia: zapis kopii", () => {
     expect(existsSync(path.join(dir, "2026-11-01-abc.bin"))).toBe(false);
 
     const backup = JSON.parse(decryptBackup(readFileSync(path.join(dir, created[0]!)), KEY));
-    expect(Object.keys(backup).sort()).toEqual(["media", "oferty", "paski", "realizacje", "strona-glowna", "wykonano"]);
+    expect(Object.keys(backup).sort()).toEqual(["dane-firmy", "media", "o-nas", "oferty", "paski", "podstrony-uslug", "realizacje", "sklep", "strona-glowna", "voucher", "wykonano"]);
     expect(JSON.stringify(backup.oferty)).toContain("Nowszy szkic oferty");
     expect(JSON.stringify(backup.paski)).toContain("Pasek z kosza");
     expect(JSON.stringify(backup.media)).toContain("Zdjęcie do kopii");

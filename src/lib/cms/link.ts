@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COMPANY_PHONE_HREF } from "@/content/company";
 import { isSafeHref, isoDateSchema } from "@/lib/cms/schemas";
 import { isWithinWindow } from "@/lib/cms/schedule";
 
@@ -36,14 +37,6 @@ const rawLinkedOfferSchema = z.object({
 
 const MAX_LABEL = 30;
 
-function phoneHref(value: string): string | null {
-  const trimmed = value.trim();
-  if (!/^\+?[0-9 ]+$/.test(trimmed)) return null;
-  const digits = trimmed.replace(/\D/g, "");
-  if (digits.length < 6 || digits.length > 15) return null;
-  return `tel:${trimmed.startsWith("+") ? "+" : ""}${digits}`;
-}
-
 function toLabel(value: string | null | undefined): string | null {
   const label = value?.trim() ?? "";
   return label && label.length <= MAX_LABEL ? label : null;
@@ -65,7 +58,7 @@ export function resolveCmsLink(raw: unknown): LinkResult {
       return link("podstrona", path.startsWith("/") && isSafeHref(path) ? path : null);
     }
     case "telefon":
-      return link("telefon", data?.url ? phoneHref(data.url) : null);
+      return link("telefon", COMPANY_PHONE_HREF);
     case "adres": {
       const url = data?.url ?? "";
       if (!url) return { status: "none" };

@@ -41,6 +41,16 @@ describe("konfiguracja Payload", () => {
     expect(c.admin.meta?.robots).toBe("noindex, nofollow");
     expect(c.admin.meta?.titleSuffix).toBe(" | Panel SHINE CAR 44");
   });
+
+  it("nie pokazuje zakładki API w żadnym formularzu", async () => {
+    const { default: config } = await import("../src/payload.config");
+    const c = await config;
+    const own = [...c.collections, ...c.globals].filter(
+      (entity) => !entity.slug.startsWith("payload-") && entity.admin?.hidden !== true,
+    );
+    expect(own.map((entity) => entity.slug)).toEqual(expect.arrayContaining(["oferty", "media", "uzytkownicy", "dane-firmy"]));
+    for (const entity of own) expect(entity.admin?.hideAPIURL, entity.slug).toBe(true);
+  });
 });
 
 describe("securityHeaders", () => {
@@ -87,5 +97,41 @@ describe("totpDisabled", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("TOTP_DISABLED", "1");
     await expect(import("../src/payload.config")).rejects.toThrow(/TOTP_DISABLED/);
+  });
+});
+
+type AnyField = { type?: string; name?: string; fields?: AnyField[]; tabs?: { fields: AnyField[] }[]; blocks?: { fields: AnyField[] }[]; admin?: { date?: Record<string, unknown> } };
+
+function pickerFields(fields: AnyField[]): AnyField[] {
+  return fields.flatMap((field) => [
+    ...(field.type === "date" && field.admin?.date?.pickerAppearance ? [field] : []),
+    ...pickerFields(field.fields ?? []),
+    ...(field.tabs ?? []).flatMap((tab) => pickerFields(tab.fields)),
+    ...(field.blocks ?? []).flatMap((block) => pickerFields(block.fields)),
+  ]);
+}
+
+describe("daty w panelu", () => {
+  it("są po polsku, w formacie 24-godzinnym", async () => {
+    const { default: config } = await import("../src/payload.config");
+    const c = await config;
+    expect(c.admin.dateFormat).toBe("dd.MM.yyyy, HH:mm");
+    const pickers = [...c.collections, ...c.globals].flatMap((entity) => pickerFields(entity.fields as AnyField[]));
+    expect(pickers.length).toBeGreaterThanOrEqual(4);
+    for (const field of pickers) {
+      expect(field.admin?.date).toMatchObject({ displayFormat: "dd.MM.yyyy, HH:mm", timeFormat: "HH:mm" });
+    }
+  });
+});
+
+describe("porównanie wersji", () => {
+  it("nie pokazuje technicznego pola kolejności", async () => {
+    const { default: config } = await import("../src/payload.config");
+    const c = await config;
+    const orderFields = c.collections.flatMap((collection) =>
+      (collection.fields as { name?: string; admin?: { components?: { Diff?: unknown } } }[]).filter((field) => field.name === "_order"),
+    );
+    expect(orderFields.length).toBeGreaterThan(0);
+    for (const field of orderFields) expect(field.admin?.components?.Diff).toBe("/components/HiddenDiff#HiddenDiff");
   });
 });

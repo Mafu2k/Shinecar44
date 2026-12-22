@@ -191,7 +191,7 @@ describe("global strona-glowna", () => {
     await expect(save([{ blockType: "o-nas", akapity: [] }])).rejects.toThrow();
     await expect(save([{ blockType: "uslugi", tlo: "sciana" }])).rejects.toThrow();
     await expect(
-      save([hero({ przyciski: [{ link: { rodzaj: "telefon", url: "+48 537 897 951" } }, {}, {}] })]),
+      save([hero({ przyciski: [{ link: { rodzaj: "telefon" } }, {}, {}] })]),
     ).rejects.toThrow();
     const doc = await save([
       { blockType: "realizacje" },
@@ -303,11 +303,11 @@ describe("global strona-glowna", () => {
       const errors = await errorsOf(save([{ ...ok, przycisk: { rodzaj: "adres", url: "//zly.pl" } }]));
       expect(errors).toContainEqual({ path: "bloki.0.przycisk.url", message: ADDRESS_ERROR });
 
-      const doc = await save([{ ...ok, przycisk: { rodzaj: "telefon", url: "+48 537 897 951", etykieta: "Zadzwoń teraz" } }]);
+      const doc = await save([{ ...ok, przycisk: { rodzaj: "telefon", etykieta: "Zadzwoń teraz" } }]);
       expect(blocksOf(doc)[0]).toMatchObject({
         strona: "lewo",
         tlo: "ciemne",
-        przycisk: { rodzaj: "telefon", url: "+48 537 897 951", etykieta: "Zadzwoń teraz" },
+        przycisk: { rodzaj: "telefon", url: null, etykieta: "Zadzwoń teraz" },
       });
     });
 

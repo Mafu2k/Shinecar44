@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FALLBACK_COMPANY } from "@/content/company";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { servicePage } from "@/content/service-pages";
@@ -10,7 +11,7 @@ import {
   serializeJsonLd,
   serviceJsonLd,
 } from "@/lib/jsonld";
-import { pageMetadata } from "@/lib/seo";
+import { buildPageMetadata, pageMetadata } from "@/lib/seo";
 import { FALLBACK_OFFERS, type Offer } from "@/lib/cms/offers";
 
 vi.mock("next/cache", () => ({ cacheTag: () => {}, cacheLife: () => {} }));
@@ -66,7 +67,7 @@ describe("json-ld", () => {
   });
 
   it("describes the business without self-serving ratings", () => {
-    const data = localBusinessJsonLd() as Record<string, unknown>;
+    const data = localBusinessJsonLd(FALLBACK_COMPANY) as Record<string, unknown>;
     expect(data["@type"]).toBe("AutoWash");
     expect(data).not.toHaveProperty("aggregateRating");
     expect(data).not.toHaveProperty("review");
@@ -132,5 +133,36 @@ describe("pageMetadata", () => {
     expect(m.alternates?.canonical).toBe("/kontakt");
     expect(m.openGraph).toMatchObject({ url: "/kontakt", locale: "pl_PL", siteName: "SHINE CAR 44" });
     expect(m.twitter).toMatchObject({ card: "summary_large_image" });
+  });
+});
+
+describe("buildPageMetadata", () => {
+  const defaults = { title: "Voucher podarunkowy na detailing", description: "Opis z kodu", image: "/zdjecia/voucher-okladka.webp" };
+  const photo = { url: "https://panel/a.webp", alt: "", width: 10, height: 10, focalX: 50, focalY: 50, sizes: [] };
+  const empty = { title: null, description: null, image: null };
+
+  it("puste seo daje dzisiejsze wartości", () => {
+    for (const seo of [undefined, empty]) {
+      expect(buildPageMetadata({ seo, defaults, path: "/voucher" })).toEqual(pageMetadata({ ...defaults, path: "/voucher" }));
+    }
+  });
+
+  it("pola z panelu zastępują każde osobno", () => {
+    const meta = buildPageMetadata({ seo: { ...empty, title: "Tytuł z panelu" }, defaults, path: "/voucher" });
+    expect(meta.title).toBe("Tytuł z panelu");
+    expect(meta.description).toBe("Opis z kodu");
+    expect(meta.openGraph?.images).toEqual([{ url: defaults.image }]);
+  });
+
+  it("obrazek z panelu trafia do udostępniania w największym rozmiarze", () => {
+    const image = { ...photo, sizes: [{ width: 5, url: "https://panel/a-5.webp" }] };
+    const meta = buildPageMetadata({ seo: { ...empty, description: "Nowy opis", image }, defaults, path: "/voucher" });
+    expect(meta.description).toBe("Nowy opis");
+    expect(meta.openGraph?.images).toEqual([{ url: "https://panel/a-5.webp" }]);
+  });
+
+  it("tytuł strony głównej zostaje bez dopisku", () => {
+    const meta = buildPageMetadata({ seo: { ...empty, title: "Start" }, defaults: { ...defaults, absoluteTitle: true }, path: "/" });
+    expect(meta.title).toEqual({ absolute: "Start" });
   });
 });

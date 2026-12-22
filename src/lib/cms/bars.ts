@@ -23,6 +23,8 @@ export const BARS_TAG = "paski";
 
 export const BARS_QUERY = "/paski?where[_status][equals]=published&sort=_order&depth=1&limit=100";
 
+export const BARS_DRAFT_QUERY = "/paski?sort=_order&depth=1&limit=100&draft=true";
+
 const versionSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/)
@@ -119,7 +121,13 @@ export function dropEnded(bars: Bar[], now: Date): Bar[] {
 export async function getBarsCached(): Promise<CmsResult<Bar[]>> {
   "use cache";
   cacheTag(BARS_TAG);
-  const result = await readWithSnapshot<Bar[]>({ panel: fetchBars, key: "paski", parse: parseBarsList, fallback: [] });
+  const result = await readWithSnapshot<Bar[]>({
+    panel: fetchBars,
+    draftPath: BARS_DRAFT_QUERY,
+    key: "paski",
+    parse: parseBarsList,
+    fallback: [],
+  });
   cacheLife(cmsCacheLife(result.source));
   return { ...result, data: dropEnded(result.data, new Date()) };
 }

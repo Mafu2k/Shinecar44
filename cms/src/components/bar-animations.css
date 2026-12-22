@@ -160,6 +160,11 @@
   clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
+.bar-czas {
+  display: inline-block;
+  min-width: 11ch;
+}
+
 @container (max-width: 479px) {
   .bar-countdown-label {
     position: absolute;

@@ -1,0 +1,66 @@
+:root {
+  --sc-red: #dc143c;
+  --sc-red-deep: #b00020;
+  --sc-red-hot: #ff1744;
+  --accessibility-outline: 2px solid var(--sc-red-hot);
+}
+
+.btn--style-primary:not(.btn--disabled) {
+  --bg-color: var(--sc-red);
+  --color: #fff;
+  --hover-bg: var(--sc-red-deep);
+  --hover-color: #fff;
+}
+
+.sc-logo {
+  display: block;
+  width: min(100%, 16rem);
+  height: auto;
+}
+
+.step-nav__home {
+  width: auto;
+  height: auto;
+}
+
+.step-nav__home .sc-icon,
+.sc-icon {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  max-width: none;
+  height: 22px;
+}
+
+.sc-new-doc {
+  margin: 0;
+  font-weight: 600;
+}
+
+.collection-edit:not(.collection-edit--is-editing) .doc-controls__content {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .app-header__step-nav-wrapper,
+  .app-header__controls-wrapper,
+  .step-nav {
+    min-width: 0;
+  }
+
+  .step-nav > :not(.step-nav__last) {
+    flex-shrink: 0;
+  }
+
+  .step-nav__last {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

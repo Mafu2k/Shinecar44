@@ -167,7 +167,7 @@ function Bar({ values, countdown, paused, reducedMotion, onClose, textRef }: Bar
       {countdown ? (
         <span className="bar-countdown">
           <span className="bar-countdown-label">Do końca: </span>
-          {countdown}
+          <span className="bar-czas">{countdown}</span>
         </span>
       ) : null}
     </span>

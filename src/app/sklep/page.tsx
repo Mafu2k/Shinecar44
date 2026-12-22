@@ -1,28 +1,35 @@
 import type { Metadata } from "next";
 import { shopLink } from "@/data/site";
-import { SHOP } from "@/content/shop";
-import { pageMetadata } from "@/lib/seo";
+import { getShopPage } from "@/lib/cms/pages";
+import { buildPageMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { IconArrow, IconCheck } from "@/components/icons";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Sklep z chemią detailingową",
-  description:
-    "Sklep SHINE CAR 44: zestawy do pielęgnacji auta, chemia Elite Detailer, akcesoria i vouchery. Te same produkty, których używamy w studiu w Knurowie.",
-  path: "/sklep",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const shop = await getShopPage();
+  return buildPageMetadata({
+    seo: shop.seo,
+    defaults: {
+      title: "Sklep z chemią detailingową",
+      description:
+        "Sklep SHINE CAR 44: zestawy do pielęgnacji auta, chemia Elite Detailer, akcesoria i vouchery. Te same produkty, których używamy w studiu w Knurowie.",
+    },
+    path: "/sklep",
+  });
+}
 
 const crumbs = [
   { name: "Start", path: "/" },
   { name: "Sklep", path: "/sklep" },
 ];
 
-export default function SklepPage() {
+export default async function SklepPage() {
+  const shop = await getShopPage();
   return (
     <>
-      <PageHeader crumbs={crumbs} title={SHOP.title} lead={SHOP.lead}>
+      <PageHeader crumbs={crumbs} title={shop.title} lead={shop.lead}>
         <a href={shopLink("sklep-naglowek")} target="_blank" rel="noopener" data-place="sklep-naglowek" className="btn btn-red">
           Przejdź do sklepu <IconArrow />
         </a>
@@ -30,10 +37,10 @@ export default function SklepPage() {
 
       <section className="surface-wall py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <p className="display text-4xl text-red-deep md:text-6xl">{SHOP.tagline}</p>
+          <p className="display text-4xl text-red-deep md:text-6xl">{shop.tagline}</p>
           <ul className="mt-12 border-t-2 border-ink">
-            {SHOP.categories.map((c) => (
-              <li key={c.name} className="border-b border-ink/15">
+            {shop.categories.map((c, i) => (
+              <li key={i} className="border-b border-ink/15">
                 <a
                   href={shopLink(`sklep-${c.name.toLowerCase()}`)}
                   target="_blank"
@@ -48,16 +55,17 @@ export default function SklepPage() {
               </li>
             ))}
           </ul>
-          <ul className="mt-12 grid gap-4 md:grid-cols-3">
-            {SHOP.extras.map((e) => (
-              <li key={e} className="flex gap-3 text-lg">
-                <IconCheck className="mt-1 shrink-0 text-red" /> {e}
-              </li>
-            ))}
-          </ul>
+          {shop.extras.length > 0 ? (
+            <ul className="mt-12 grid gap-4 md:grid-cols-3">
+              {shop.extras.map((e, i) => (
+                <li key={i} className="flex gap-3 text-lg">
+                  <IconCheck className="mt-1 shrink-0 text-red" /> {e}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="mt-10 text-sm text-graphite">
-            Sklep działa pod adresem sklep.shinecar44.pl i otwiera się w nowej karcie. Zamówienia, płatności i dostawy
-            obsługuje sklep.
+            {`Sklep działa pod adresem sklep.shinecar44.pl i otwiera się w nowej karcie. ${shop.note}`}
           </p>
         </div>
       </section>

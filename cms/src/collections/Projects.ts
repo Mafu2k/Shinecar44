@@ -3,10 +3,13 @@ import { upload as uploadValidation } from "payload/shared";
 import { canReadPublishedForSite, canReadVersions, canTrashOrOwnerDelete, isEditor } from "../access";
 import { notifyHooks } from "../hooks/notify-site";
 import { forcePublishedForSite } from "../hooks/site-published-only";
+import { arrayLabels, newDocLabel } from "../fields/admin-labels";
+import { hideDraftShells } from "../lib/draft-shells";
 
 export const PROJECTS_SLUG = "realizacje";
 
 const notify = notifyHooks(["realizacje"]);
+const serviceRows = arrayLabels("Usługa", "usługę", "Usługi");
 
 const MAX_IMAGES = 8;
 const MAX_SERVICES = 8;
@@ -35,14 +38,17 @@ export const Projects: CollectionConfig = {
   labels: { singular: "Realizacja", plural: "Realizacje" },
   orderable: true,
   trash: true,
-  versions: { drafts: true, maxPerDoc: 25 },
+  versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 25 },
   admin: {
     useAsTitle: "tytul",
+    baseFilter: hideDraftShells("realizacje"),
+    components: { edit: { beforeDocumentControls: newDocLabel("Nowa realizacja", "tytul") } },
     defaultColumns: ["tytul", "auto", "naGlownej", "_status"],
     description: "Auta, które wyjechały ze studia. Kolejność na liście to kolejność na stronie.",
   },
   hooks: {
     beforeOperation: [forcePublishedForSite],
+    beforeChange: [notify.beforeChange],
     afterChange: [notify.afterChange],
     afterDelete: [notify.afterDelete],
   },
@@ -88,12 +94,15 @@ export const Projects: CollectionConfig = {
       name: "uslugi",
       type: "array",
       label: "Wykonane usługi",
-      labels: { singular: "Usługa", plural: "Usługi" },
+      labels: serviceRows.labels,
       required: true,
       minRows: 1,
       maxRows: MAX_SERVICES,
       validate: validateServices,
-      admin: { description: `Lista prac przy tym aucie, od 1 do ${MAX_SERVICES} pozycji.` },
+      admin: {
+        description: `Lista prac przy tym aucie, od 1 do ${MAX_SERVICES} pozycji.`,
+        components: { RowLabel: serviceRows.rowLabel },
+      },
       fields: [
         {
           name: "nazwa",

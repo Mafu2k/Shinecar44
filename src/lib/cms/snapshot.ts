@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { CMS_CACHE_LIFE, type CmsResult } from "@/lib/cms/cache";
 import { cmsConfigured, fetchJson, snapshotUrl } from "@/lib/cms/client";
+import { readDraft } from "@/lib/cms/draft";
 
 export { snapshotUrl };
 
@@ -12,6 +13,11 @@ export type Snapshot = {
   paski: unknown;
   realizacje: unknown;
   "strona-glowna": unknown;
+  "dane-firmy"?: unknown;
+  "o-nas"?: unknown;
+  voucher?: unknown;
+  sklep?: unknown;
+  "podstrony-uslug"?: unknown;
 };
 
 export type SnapshotKey = Exclude<keyof Snapshot, "version" | "generatedAt">;
@@ -27,6 +33,11 @@ const snapshotSchema = z.object({
   paski: z.unknown(),
   realizacje: z.unknown(),
   "strona-glowna": z.unknown(),
+  "dane-firmy": z.unknown().optional(),
+  "o-nas": z.unknown().optional(),
+  voucher: z.unknown().optional(),
+  sklep: z.unknown().optional(),
+  "podstrony-uslug": z.unknown().optional(),
 });
 
 export async function getSnapshot(): Promise<Snapshot | null> {
@@ -51,10 +62,13 @@ export async function snapshotPart<K extends keyof Snapshot>(key: K): Promise<Sn
 
 export async function readWithSnapshot<T>(options: {
   panel: () => Promise<T>;
+  draftPath: string;
   key: SnapshotKey;
   parse: (json: unknown) => T | null;
   fallback: T;
 }): Promise<CmsResult<T>> {
+  const draft = await readDraft({ path: options.draftPath, parse: options.parse, fallback: options.fallback });
+  if (draft !== null) return draft;
   if (cmsConfigured()) {
     try {
       return { data: await options.panel(), source: "panel" };

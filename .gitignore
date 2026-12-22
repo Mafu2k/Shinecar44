@@ -20,6 +20,7 @@ cms/node_modules/
 cms/.next/
 cms/media/
 cms/kopie/
+cms/.zrzuty-*
 cms/test-results/
 cms/playwright-report/
 

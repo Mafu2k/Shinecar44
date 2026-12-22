@@ -1,5 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
-import { CMS_FIXTURE_KEY, CMS_FIXTURE_PORT, CMS_FIXTURE_URL, CMS_SNAPSHOT_URL, REVALIDATE_SECRET } from "./e2e/env";
+import {
+  CMS_FIXTURE_KEY,
+  CMS_FIXTURE_PORT,
+  CMS_FIXTURE_URL,
+  CMS_PREVIEW_KEY,
+  CMS_SNAPSHOT_URL,
+  PREVIEW_SECRET,
+  REVALIDATE_SECRET,
+} from "./e2e/env";
 
 const PORT = 3100;
 const baseURL = `http://localhost:${PORT}`;
@@ -12,8 +20,10 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /migawka\.spec\.ts$/ },
-    { name: "migawka", use: { ...devices["Desktop Chrome"] }, testMatch: /migawka\.spec\.ts$/, dependencies: ["chromium"] },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /(migawka|dane-firmy|strony)\.spec\.ts$/ },
+    { name: "dane-firmy", use: { ...devices["Desktop Chrome"] }, testMatch: /dane-firmy\.spec\.ts$/, dependencies: ["chromium"] },
+    { name: "strony", use: { ...devices["Desktop Chrome"] }, testMatch: /strony\.spec\.ts$/, dependencies: ["dane-firmy"] },
+    { name: "migawka", use: { ...devices["Desktop Chrome"] }, testMatch: /migawka\.spec\.ts$/, dependencies: ["strony"] },
   ],
   webServer: [
     {
@@ -22,7 +32,12 @@ export default defineConfig({
       reuseExistingServer: false,
       stdout: "ignore",
       stderr: "pipe",
-      env: { PORT: String(CMS_FIXTURE_PORT), CMS_API_KEY: CMS_FIXTURE_KEY, PASKI_NA_STARCIE: "brak" },
+      env: {
+        PORT: String(CMS_FIXTURE_PORT),
+        CMS_API_KEY: CMS_FIXTURE_KEY,
+        CMS_PREVIEW_API_KEY: CMS_PREVIEW_KEY,
+        PASKI_NA_STARCIE: "brak",
+      },
     },
     {
       command: `npm run build && npm start -- --port ${PORT}`,
@@ -31,7 +46,14 @@ export default defineConfig({
       reuseExistingServer: false,
       stdout: "ignore",
       stderr: "pipe",
-      env: { CMS_URL: CMS_FIXTURE_URL, CMS_API_KEY: CMS_FIXTURE_KEY, CMS_SNAPSHOT_URL, REVALIDATE_SECRET },
+      env: {
+        CMS_URL: CMS_FIXTURE_URL,
+        CMS_API_KEY: CMS_FIXTURE_KEY,
+        CMS_PREVIEW_API_KEY: CMS_PREVIEW_KEY,
+        PREVIEW_SECRET,
+        CMS_SNAPSHOT_URL,
+        REVALIDATE_SECRET,
+      },
     },
   ],
 });

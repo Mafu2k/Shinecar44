@@ -6,10 +6,13 @@ import type { Payload } from "payload";
 import { VOUCHER } from "../../src/content/voucher";
 import { GALLERY, type GalleryItem } from "../../src/content/gallery";
 import { HOME } from "../../src/content/home";
-import { SITE } from "../../src/data/site";
+import { ABOUT } from "../../src/content/about";
+import { SHOP } from "../../src/content/shop";
+import { FALLBACK_COMPANY } from "../../src/content/company";
+import { SERVICE_PAGES } from "../../src/content/service-pages";
 
 const VOUCHER_SLUG = "voucher-podarunkowy";
-const COVER_ALT = "Okładka vouchera podarunkowego SHINE CAR 44";
+const COVER_ALT = VOUCHER.cover.offerAlt;
 const SITE_EMAIL = "strona@shinecar44.local";
 
 export type SeedOptions = { siteApiKey?: string };
@@ -104,7 +107,7 @@ async function seedProjects(payload: Payload): Promise<number> {
 
 function homeButton(button: (typeof HOME.hero.buttons)[number]) {
   return button.kind === "telefon"
-    ? { rodzaj: "telefon" as const, url: SITE.phone, etykieta: button.label }
+    ? { rodzaj: "telefon" as const, etykieta: button.label }
     : { rodzaj: "podstrona" as const, sciezka: button.path, etykieta: button.label };
 }
 
@@ -157,6 +160,133 @@ async function seedHomePage(payload: Payload): Promise<boolean> {
   return true;
 }
 
+async function seedCompany(payload: Payload): Promise<boolean> {
+  const current = await payload.findGlobal({ slug: "dane-firmy", depth: 0, overrideAccess: true });
+  if (current.telefon) return false;
+
+  const { phone, email, address, social } = FALLBACK_COMPANY;
+  await payload.updateGlobal({
+    slug: "dane-firmy",
+    data: {
+      telefon: phone,
+      email,
+      adres: {
+        ulica: address.street,
+        ulicaKrotko: address.streetShort,
+        kodPocztowy: address.postalCode,
+        miasto: address.city,
+      },
+      godziny: [],
+      social,
+    },
+    overrideAccess: true,
+  });
+  return true;
+}
+
+async function isPageSaved(payload: Payload, slug: "o-nas" | "voucher" | "sklep"): Promise<boolean> {
+  const current = await payload.findGlobal({ slug, draft: true, depth: 0, overrideAccess: true });
+  return Boolean(current.tytul);
+}
+
+async function seedAboutPage(payload: Payload): Promise<boolean> {
+  if (await isPageSaved(payload, "o-nas")) return false;
+  const header = await ensureMediaFromPublic(payload, ABOUT.headerImage.src, HOME.hero.image.alt);
+  const photo = await ensureMediaFromPublic(payload, ABOUT.image.src, ABOUT.image.alt);
+  await payload.updateGlobal({
+    slug: "o-nas",
+    data: {
+      _status: "published",
+      zdjecieNaglowka: header,
+      tytul: ABOUT.title,
+      wstep: ABOUT.heading,
+      akapity: ABOUT.paragraphs.map((tekst) => ({ tekst })),
+      filary: ABOUT.pillars.map(({ title, text }) => ({ tytul: title, tekst: text })),
+      zdjecie: photo,
+    },
+    overrideAccess: true,
+  });
+  return true;
+}
+
+async function seedVoucherPage(payload: Payload): Promise<boolean> {
+  if (await isPageSaved(payload, "voucher")) return false;
+  const cover = await ensureMediaFromPublic(payload, VOUCHER.cover.src, VOUCHER.cover.alt);
+  const inside = await ensureMediaFromPublic(payload, VOUCHER.inside.src, VOUCHER.inside.alt);
+  await payload.updateGlobal({
+    slug: "voucher",
+    data: {
+      _status: "published",
+      tytul: VOUCHER.title,
+      wstep: VOUCHER.lead,
+      okladka: cover,
+      naglowek: VOUCHER.heading,
+      tekst: VOUCHER.text,
+      punkty: VOUCHER.points.map((tekst) => ({ tekst })),
+      uwaga: VOUCHER.note,
+      wnetrze: inside,
+      podpisWnetrza: VOUCHER.insideCaption,
+      zachetaSklepu: VOUCHER.shopHint,
+      wiadomosc: VOUCHER.orderMessage,
+      tytulNaStronieGlownej: VOUCHER.homeTitle,
+    },
+    overrideAccess: true,
+  });
+  return true;
+}
+
+async function seedShopPage(payload: Payload): Promise<boolean> {
+  if (await isPageSaved(payload, "sklep")) return false;
+  await payload.updateGlobal({
+    slug: "sklep",
+    data: {
+      _status: "published",
+      tytul: SHOP.title,
+      wstep: SHOP.lead,
+      haslo: SHOP.tagline,
+      kategorie: SHOP.categories.map(({ name, text }) => ({ nazwa: name, tekst: text })),
+      dodatki: SHOP.extras.map((tekst) => ({ tekst })),
+      uwaga: SHOP.note,
+    },
+    overrideAccess: true,
+  });
+  return true;
+}
+
+async function seedServicePages(payload: Payload): Promise<number> {
+  let created = 0;
+  for (const page of SERVICE_PAGES) {
+    const existing = await payload.find({
+      collection: "podstrony-uslug",
+      where: { adres: { equals: page.slug } },
+      limit: 1,
+      depth: 0,
+      draft: true,
+      overrideAccess: true,
+    });
+    if (existing.docs.length > 0) continue;
+    const photo = await ensureMediaFromPublic(payload, page.image.src, page.image.alt);
+    await payload.create({
+      collection: "podstrony-uslug",
+      data: {
+        _status: "published",
+        adres: page.slug,
+        zdjecie: photo,
+        naglowek: page.h1,
+        wstep: page.lead,
+        tresc: page.body.map((tekst) => ({ tekst })),
+        dlaKogo: page.forWhom.map((tekst) => ({ tekst })),
+        etapy: page.steps.map(({ title, text }) => ({ tytul: title, tekst: text })),
+        faq: page.faq.map(({ q, a }) => ({ pytanie: q, odpowiedz: a })),
+        sklep: page.shopBlurb,
+      },
+      overrideAccess: true,
+    });
+    created += 1;
+  }
+  return created;
+}
+
 async function ensureSiteAccount(payload: Payload, apiKey: string): Promise<void> {
   const existing = await payload.find({
     collection: "uzytkownicy",
@@ -192,7 +322,7 @@ async function ensureSiteAccount(payload: Payload, apiKey: string): Promise<void
 export async function seed(
   payload: Payload,
   options: SeedOptions = { siteApiKey: process.env.SEED_SITE_API_KEY },
-): Promise<{ created: number; projects: number; home: boolean }> {
+): Promise<{ created: number; projects: number; home: boolean; company: boolean; pages: number }> {
   let created = 0;
 
   const existing = await payload.find({
@@ -226,10 +356,16 @@ export async function seed(
 
   const projects = await seedProjects(payload);
   const home = await seedHomePage(payload);
+  const company = await seedCompany(payload);
+  let pages = 0;
+  for (const seedPage of [seedAboutPage, seedVoucherPage, seedShopPage]) {
+    if (await seedPage(payload)) pages += 1;
+  }
+  pages += await seedServicePages(payload);
 
   if (options.siteApiKey) await ensureSiteAccount(payload, options.siteApiKey);
 
-  return { created, projects, home };
+  return { created, projects, home, company, pages };
 }
 
 if (!process.env.VITEST) {
@@ -237,9 +373,9 @@ if (!process.env.VITEST) {
   const { default: config } = await import("./payload.config");
   const payload = await getPayload({ config });
   try {
-    const { created, projects, home } = await seed(payload);
+    const { created, projects, home, company, pages } = await seed(payload);
     console.log(
-      `Seed zakończony. Utworzono ofert: ${created}, realizacji: ${projects}, układ strony głównej: ${home ? "tak" : "już był"}.`,
+      `Seed zakończony. Utworzono ofert: ${created}, realizacji: ${projects}, układ strony głównej: ${home ? "tak" : "już był"}, dane firmy: ${company ? "tak" : "już były"}, wypełnionych stron: ${pages}.`,
     );
   } finally {
     const { snapshotIdle } = await import("./lib/snapshot");

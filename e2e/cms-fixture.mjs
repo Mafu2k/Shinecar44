@@ -4,6 +4,7 @@ import path from "node:path";
 
 const PORT = Number(process.env.PORT ?? 3191);
 const API_KEY = process.env.CMS_API_KEY ?? "klucz-e2e";
+const PREVIEW_KEY = process.env.CMS_PREVIEW_API_KEY ?? "klucz-podgladu-e2e";
 
 const HOUR = 3_600_000;
 const startedAt = Date.now();
@@ -283,6 +284,51 @@ export function offerButtonsLayout() {
 
 let homeLayout = null;
 
+const draftOffer = (id, tytul, adres, extra = {}) => ({
+  id,
+  _order: `a${id}`,
+  tytul,
+  adres,
+  zajawka: "Oferta jeszcze nieopublikowana.",
+  opis: null,
+  opisHtml: "<p>Szkic oferty.</p>",
+  zdjecie: photo(61, "defender.webp", 2000, 1500, "Land Rover Defender po myciu"),
+  galeria: [],
+  etykieta: null,
+  cena: { rodzaj: "procent", procent: 10, kwota: null, bylo: null, jest: null },
+  usluga: null,
+  warunki: null,
+  przycisk: { rodzaj: "telefon", wiadomosc: null, url: null, etykieta: null },
+  od: null,
+  do: null,
+  naGlownej: true,
+  seo: { tytul: null, opis: null, obrazek: null },
+  _status: "draft",
+  deletedAt: null,
+  createdAt: iso(startedAt),
+  updatedAt: iso(startedAt),
+  ...extra,
+});
+
+const draftOffers = () => [
+  draftOffer(21, "Szkic oferty na stronę główną", "szkic-oferty"),
+  draftOffer(22, "Zimowa oferta od przyszłego tygodnia", "zimowa-oferta", {
+    od: iso(startedAt + 7 * 24 * HOUR),
+    naGlownej: false,
+  }),
+  draftOffer(23, "Zimowe zabezpieczenie lakieru", "zimowe-zabezpieczenie", { naGlownej: false }),
+];
+
+const unsavedCompany = { globalType: "dane-firmy" };
+let company = unsavedCompany;
+
+const PAGE_SLUGS = ["o-nas", "voucher", "sklep"];
+let pages = {};
+const draftPages = {
+  voucher: { globalType: "voucher", _status: "draft", tytul: "Szkic vouchera na święta", wstep: "Tekst ze szkicu, jeszcze nieopublikowany." },
+};
+let servicePages = [];
+
 export function defaultSnapshot() {
   const block = (id, blockType, extra = {}) => ({ id, blockName: null, blockType, ukryty: false, ...extra });
   const offer = {
@@ -360,6 +406,12 @@ const readBody = (req) =>
     req.on("end", () => resolve(data));
   });
 
+const reader = (req) => {
+  if (req.headers.authorization === `uzytkownicy API-Key ${API_KEY}`) return "strona";
+  if (req.headers.authorization === `uzytkownicy API-Key ${PREVIEW_KEY}`) return "podglad";
+  return null;
+};
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
 
@@ -390,6 +442,24 @@ const server = createServer(async (req, res) => {
     return json(res, 200, { ok: true });
   }
 
+  if (url.pathname === "/__fixture/strony" && req.method === "POST") {
+    const body = (await readBody(req)).trim();
+    pages = body ? JSON.parse(body) : {};
+    return json(res, 200, { ok: true });
+  }
+
+  if (url.pathname === "/__fixture/podstrony" && req.method === "POST") {
+    const body = (await readBody(req)).trim();
+    servicePages = body ? JSON.parse(body).docs : [];
+    return json(res, 200, { ok: true });
+  }
+
+  if (url.pathname === "/__fixture/dane-firmy" && req.method === "POST") {
+    const body = (await readBody(req)).trim();
+    company = body ? JSON.parse(body) : unsavedCompany;
+    return json(res, 200, { ok: true });
+  }
+
   if (url.pathname === "/__fixture/migawka" && req.method === "POST") {
     const body = (await readBody(req)).trim();
     snapshot = body ? JSON.parse(body) : defaultSnapshot();
@@ -405,8 +475,20 @@ const server = createServer(async (req, res) => {
   if (outage && url.pathname.startsWith("/api/")) return json(res, 503, { errors: [{ message: "Service Unavailable" }] });
 
   if (url.pathname === "/api/globals/strona-glowna" && req.method === "GET" && homeLayout !== null) {
-    if (req.headers.authorization !== `uzytkownicy API-Key ${API_KEY}`) return json(res, 403, { errors: [] });
+    if (reader(req) === null) return json(res, 403, { errors: [] });
     return json(res, 200, homeLayout);
+  }
+
+  if (url.pathname === "/api/globals/dane-firmy" && req.method === "GET") {
+    if (reader(req) === null) return json(res, 403, { errors: [] });
+    return json(res, 200, company);
+  }
+
+  const slug = PAGE_SLUGS.find((name) => url.pathname === `/api/globals/${name}`);
+  if (slug && req.method === "GET") {
+    if (reader(req) === null) return json(res, 403, { errors: [] });
+    const wantsDraft = reader(req) === "podglad" && url.searchParams.get("draft") === "true";
+    return json(res, 200, (wantsDraft && draftPages[slug]) || pages[slug] || { globalType: slug });
   }
 
   const file = url.pathname.match(/^\/api\/media\/file\/([a-z0-9_.-]+\.(?:webp|jpg))$/)?.[1];
@@ -421,13 +503,22 @@ const server = createServer(async (req, res) => {
   }
 
   if (url.pathname === "/api/realizacje" && req.method === "GET" && projects !== null) {
-    if (req.headers.authorization !== `uzytkownicy API-Key ${API_KEY}`) return json(res, 403, { errors: [] });
+    if (reader(req) === null) return json(res, 403, { errors: [] });
     return json(res, 200, list(projects));
   }
 
+  if (url.pathname === "/api/podstrony-uslug" && req.method === "GET") {
+    if (reader(req) === null) return json(res, 403, { errors: [] });
+    return json(res, 200, list(servicePages));
+  }
+
   if (url.pathname === "/api/paski" && req.method === "GET") {
-    if (req.headers.authorization !== `uzytkownicy API-Key ${API_KEY}`) return json(res, 403, { errors: [] });
+    if (reader(req) === null) return json(res, 403, { errors: [] });
     return json(res, 200, list(bars));
+  }
+
+  if (url.pathname === "/api/oferty" && req.method === "GET" && reader(req) === "podglad") {
+    if (url.searchParams.get("draft") === "true") return json(res, 200, list(draftOffers()));
   }
 
   json(res, 404, { errors: [{ message: "Not Found" }] });

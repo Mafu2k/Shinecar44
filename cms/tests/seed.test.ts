@@ -4,6 +4,10 @@ import { seed } from "../src/seed";
 import { VOUCHER } from "../../src/content/voucher";
 import { GALLERY } from "../../src/content/gallery";
 import { HOME } from "../../src/content/home";
+import { ABOUT } from "../../src/content/about";
+import { SHOP } from "../../src/content/shop";
+import { SERVICE_PAGES } from "../../src/content/service-pages";
+import { FALLBACK_COMPANY } from "../../src/content/company";
 import { getTestPayload } from "./helpers";
 
 describe("seed", () => {
@@ -26,8 +30,8 @@ describe("seed", () => {
 
   it("tworzy ofertę vouchera dokładnie raz, także przy ponownym uruchomieniu", async () => {
     const first = await seed(payload);
-    expect(first).toEqual({ created: 1, projects: GALLERY.length, home: true });
-    expect(await seed(payload)).toMatchObject({ created: 0, home: false });
+    expect(first).toEqual({ created: 1, projects: GALLERY.length, home: true, company: true, pages: 3 + SERVICE_PAGES.length });
+    expect(await seed(payload)).toMatchObject({ created: 0, home: false, company: false, pages: 0 });
 
     const { docs } = await findVouchers();
     expect(docs).toHaveLength(1);
@@ -51,6 +55,63 @@ describe("seed", () => {
       overrideAccess: true,
     });
     expect(media.totalDocs).toBe(1);
+  });
+
+  it("wypełnia dane firmy wartościami z kodu i nie nadpisuje zmian", async () => {
+    const read = () => payload.findGlobal({ slug: "dane-firmy", depth: 0, overrideAccess: true });
+    expect(await read()).toMatchObject({
+      telefon: FALLBACK_COMPANY.phone,
+      email: FALLBACK_COMPANY.email,
+      adres: { ulica: FALLBACK_COMPANY.address.street, kodPocztowy: FALLBACK_COMPANY.address.postalCode },
+      social: FALLBACK_COMPANY.social,
+      godziny: [],
+    });
+    await payload.updateGlobal({ slug: "dane-firmy", data: { telefon: "+48 600 100 200" }, overrideAccess: true });
+    expect((await seed(payload)).company).toBe(false);
+    expect((await read()).telefon).toBe("+48 600 100 200");
+  });
+
+  it("wypełnia strony O nas, Voucher i Sklep z kodu i nie nadpisuje zmian", async () => {
+    const read = (slug: "o-nas" | "voucher" | "sklep") => payload.findGlobal({ slug, depth: 1, overrideAccess: true });
+    const about = (await read("o-nas")) as unknown as Record<string, unknown>;
+    expect(about).toMatchObject({ _status: "published", tytul: ABOUT.title, wstep: ABOUT.heading });
+    expect(about.zdjecie).toMatchObject({ alt: ABOUT.image.alt });
+    expect(await read("voucher")).toMatchObject({
+      tytul: VOUCHER.title,
+      tytulNaStronieGlownej: VOUCHER.homeTitle,
+      wiadomosc: VOUCHER.orderMessage,
+      okladka: { alt: VOUCHER.cover.alt },
+      wnetrze: { alt: VOUCHER.inside.alt },
+    });
+    expect(await read("sklep")).toMatchObject({ tytul: SHOP.title, haslo: SHOP.tagline, uwaga: SHOP.note });
+    await payload.updateGlobal({ slug: "sklep", data: { tytul: "Zmieniony", _status: "published" }, overrideAccess: true });
+    expect((await seed(payload)).pages).toBe(0);
+    expect(await read("sklep")).toMatchObject({ tytul: "Zmieniony" });
+  });
+
+  it("tworzy 6 opublikowanych podstron usług z kodu i nie nadpisuje zmian", async () => {
+    const read = async () =>
+      (await payload.find({ collection: "podstrony-uslug", depth: 1, limit: 100, sort: "createdAt", overrideAccess: true })).docs;
+    const docs = await read();
+    expect(docs.map((doc) => doc.adres)).toEqual(SERVICE_PAGES.map((page) => page.slug));
+    for (const [i, page] of SERVICE_PAGES.entries()) {
+      const doc = docs[i]!;
+      expect(doc).toMatchObject({ _status: "published", naglowek: page.h1, wstep: page.lead, sklep: page.shopBlurb });
+      expect(doc.zdjecie).toMatchObject({ alt: page.image.alt });
+      expect(doc.tresc?.map((row) => row.tekst)).toEqual(page.body);
+      expect(doc.dlaKogo?.map((row) => row.tekst)).toEqual(page.forWhom);
+      expect(doc.etapy?.map(({ tytul, tekst }) => ({ title: tytul, text: tekst }))).toEqual(page.steps);
+      expect(doc.faq?.map(({ pytanie, odpowiedz }) => ({ q: pytanie, a: odpowiedz }))).toEqual(page.faq);
+    }
+    await payload.update({
+      collection: "podstrony-uslug",
+      id: docs[0]!.id,
+      data: { naglowek: "Zmieniony", _status: "published" },
+      overrideAccess: true,
+    });
+    expect((await seed(payload)).pages).toBe(0);
+    expect((await read())[0]?.naglowek).toBe("Zmieniony");
+    expect(await read()).toHaveLength(SERVICE_PAGES.length);
   });
 
   it("nie tworzy duplikatu, gdy oferta jest w koszu", async () => {
@@ -96,7 +157,7 @@ describe("seed", () => {
       expect(media.alt).toBe(`${item.vehicle} po usłudze: ${item.title.toLowerCase()}`);
     }
     const media = await payload.count({ collection: "media", overrideAccess: true });
-    expect(media.totalDocs).toBe(GALLERY.length + 3);
+    expect(media.totalDocs).toBe(GALLERY.length + 6 + SERVICE_PAGES.length);
   });
 
   it("publikuje dzisiejszy układ strony głównej ze zdjęciami w bibliotece", async () => {
@@ -117,7 +178,7 @@ describe("seed", () => {
     const hero = blocks[0] as Extract<(typeof blocks)[number], { blockType: "naglowek" }>;
     expect(hero).toMatchObject({ tytul: HOME.hero.title, podtytul: HOME.hero.subtitle, opis: HOME.hero.description });
     expect(hero.przyciski?.map((p) => p.link)).toEqual([
-      expect.objectContaining({ rodzaj: "telefon", url: "+48 537 897 951", etykieta: "Zadzwoń" }),
+      expect.objectContaining({ rodzaj: "telefon", url: null, etykieta: "Zadzwoń" }),
       expect.objectContaining({ rodzaj: "podstrona", sciezka: "/kalkulator", etykieta: "Sprawdź cenę" }),
     ]);
     expect(hero.zdjecie).toMatchObject({ alt: HOME.hero.image.alt, mimeType: "image/webp" });

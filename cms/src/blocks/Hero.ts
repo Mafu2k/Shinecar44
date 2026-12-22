@@ -2,6 +2,9 @@ import type { Block, TextareaFieldValidation } from "payload";
 import { textarea } from "payload/shared";
 import { HOME } from "../../../src/content/home";
 import { blockAdmin, blockBaseFields, blockLinkField } from "./shared";
+import { arrayLabels } from "../fields/admin-labels";
+
+const buttonRows = arrayLabels("Przycisk", "przycisk", "Przyciski");
 
 export const HERO_BLOCK_SLUG = "naglowek";
 export const HERO_TITLE_LINES_MESSAGE = "Tytuł może mieć najwyżej 2 linie.";
@@ -55,9 +58,9 @@ export const HeroBlock: Block = {
       name: "przyciski",
       type: "array",
       label: "Przyciski",
-      labels: { singular: "Przycisk", plural: "Przyciski" },
+      labels: buttonRows.labels,
       maxRows: 2,
-      admin: { description: "Najwyżej 2 przyciski. Pierwszy jest czerwony, drugi obrysowany." },
+      admin: { components: { RowLabel: buttonRows.rowLabel }, description: "Najwyżej 2 przyciski. Pierwszy jest czerwony, drugi obrysowany." },
       fields: [blockLinkField({ label: "Przycisk", withLabel: true })],
     },
   ],

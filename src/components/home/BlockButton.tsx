@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
+import { companyHref } from "@/content/company";
+import { getCompanyData } from "@/lib/cms/company";
 import { isLinkActive, type CmsLink } from "@/lib/cms/link";
 import { IconArrow, IconPhone } from "@/components/icons";
 
@@ -55,7 +57,13 @@ async function OfferButton(props: Props) {
   return isLinkActive(props.link, new Date()) ? <ButtonView {...props} /> : <ButtonPlaceholder {...props} />;
 }
 
+async function PhoneButton(props: Props) {
+  const { phoneHref } = await getCompanyData();
+  return <ButtonView {...props} link={{ ...props.link, href: companyHref(props.link.href, phoneHref) }} />;
+}
+
 export function BlockButton(props: Props) {
+  if (props.link.kind === "telefon") return <PhoneButton {...props} />;
   if (props.link.kind !== "oferta") return <ButtonView {...props} />;
   return (
     <Suspense fallback={<ButtonPlaceholder {...props} />}>

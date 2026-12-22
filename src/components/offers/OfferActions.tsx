@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { SITE } from "@/data/site";
+import { getCompanyData } from "@/lib/cms/company";
 import type { Cta } from "@/lib/cms/schemas";
 import { IconArrow, IconPhone } from "@/components/icons";
 
-export function OfferActions({
+export async function OfferActions({
   cta,
   place,
   secondary = "btn-ghost",
@@ -12,8 +12,9 @@ export function OfferActions({
   place: string;
   secondary?: "btn-ghost" | "btn-ink";
 }) {
+  const { phoneHref } = await getCompanyData();
   const phone = (className: string) => (
-    <a href={SITE.phoneHref} data-place={place} className={`btn ${className}`}>
+    <a href={phoneHref} data-place={place} className={`btn ${className}`}>
       <IconPhone /> Zadzwoń
     </a>
   );
@@ -21,7 +22,7 @@ export function OfferActions({
   if (!cta) return phone("btn-red");
   if (cta.kind === "telefon") {
     return (
-      <a href={cta.href} data-place={place} className="btn btn-red">
+      <a href={phoneHref} data-place={place} className="btn btn-red">
         <IconPhone /> {cta.label}
       </a>
     );

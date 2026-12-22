@@ -8,6 +8,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { buildSystemPrompt } from "@/lib/assistant/prompt";
+import { getCompanyData } from "@/lib/cms/company";
 import { sanitizeRecommendation, toCards } from "@/lib/assistant/recommend";
 import { createRateLimiter, validateChatRequest } from "@/lib/assistant/limits";
 import { ASSISTANT_MODEL, ASSISTANT_TOOL } from "@/lib/assistant/model";
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
 
   const result = streamText({
     model: ASSISTANT_MODEL,
-    system: buildSystemPrompt(),
+    system: buildSystemPrompt(await getCompanyData()),
     messages: await convertToModelMessages(check.messages),
     maxOutputTokens: 500,
     stopWhen: isStepCount(2),

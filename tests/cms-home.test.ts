@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { COMPANY_PHONE_HREF } from "@/content/company";
 import fixture from "./fixtures/cms-strona-glowna.json";
 
 const cache = vi.hoisted(() => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
@@ -9,7 +10,6 @@ vi.mock("@/lib/cms/client", async (importOriginal) => ({
   cmsGet: client.cmsGet,
 }));
 
-import { SITE } from "@/data/site";
 import { HOME } from "@/content/home";
 import { FALLBACK_PROJECTS, type Project } from "@/lib/cms/projects";
 import {
@@ -80,7 +80,7 @@ describe("parseHomeLayout", () => {
     expect(hero.image.url).toBe(`${CMS}/api/media/file/hala.webp`);
     expect(hero.image.alt).toBe("Hala studia z autem na podnośniku");
     expect(hero.buttons).toEqual([
-      { kind: "telefon", href: "tel:+48537897951", label: null },
+      { kind: "telefon", href: COMPANY_PHONE_HREF, label: null },
       {
         kind: "oferta",
         href: "/oferty/zimowa-ceramika",
@@ -182,7 +182,7 @@ describe("nowe bloki: kafelki, zdjęcie z tekstem, baner", () => {
     const [, columns] = tilesOf(parseHomeLayout(fixture));
     expect(columns).toMatchObject({ id: "blok-kafelki-kolumny", layout: "columns-2", title: null, background: "ciemne" });
     expect(columns!.tiles.map((t) => t.size)).toEqual(["normal", "normal"]);
-    expect(columns!.tiles[1]!.link).toEqual({ kind: "telefon", href: "tel:+48537897951", label: null });
+    expect(columns!.tiles[1]!.link).toEqual({ kind: "telefon", href: COMPANY_PHONE_HREF, label: null });
   });
 
   it("blok kafelków z mniej niż 2 poprawnymi kafelkami jest pomijany", () => {
@@ -277,7 +277,7 @@ describe("DEFAULT_HOME_LAYOUT", () => {
     });
     expect(hero.image).toMatchObject({ url: "/zdjecia/polerki-hero.webp", width: 2400, height: 1309, sizes: [] });
     expect(hero.buttons).toEqual([
-      { kind: "telefon", href: SITE.phoneHref, label: "Zadzwoń" },
+      { kind: "telefon", href: COMPANY_PHONE_HREF, label: "Zadzwoń" },
       { kind: "podstrona", href: "/kalkulator", label: "Sprawdź cenę" },
     ]);
     expect(of(DEFAULT_HOME_LAYOUT, "services").title).toBe("Od prania foteli po folię na lakier");

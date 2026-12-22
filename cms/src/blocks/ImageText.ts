@@ -1,5 +1,8 @@
 import type { Block } from "payload";
 import { blockAdmin, blockBaseFields, blockLinkField } from "./shared";
+import { arrayLabels } from "../fields/admin-labels";
+
+const paragraphRows = arrayLabels("Akapit", "akapit", "Akapity");
 
 export const ImageTextBlock: Block = {
   slug: "zdjecie-z-tekstem",
@@ -40,11 +43,11 @@ export const ImageTextBlock: Block = {
       name: "akapity",
       type: "array",
       label: "Akapity",
-      labels: { singular: "Akapit", plural: "Akapity" },
+      labels: paragraphRows.labels,
       required: true,
       minRows: 1,
       maxRows: 4,
-      admin: { description: "Od 1 do 4 akapitów tekstu." },
+      admin: { components: { RowLabel: paragraphRows.rowLabel }, description: "Od 1 do 4 akapitów tekstu." },
       fields: [
         {
           name: "tekst",

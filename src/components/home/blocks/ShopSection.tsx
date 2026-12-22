@@ -1,9 +1,9 @@
-import { SHOP } from "@/content/shop";
 import type { ShopBlock } from "@/lib/cms/home";
+import { getShopPage } from "@/lib/cms/pages";
 import { ShopTeaser } from "@/components/services/ShopTeaser";
 import { HOME_BACKGROUND_CLASS } from "@/components/home/tone";
 
-export function ShopSection({
+export async function ShopSection({
   block,
   headingId,
   joinedWithPrevious,
@@ -12,6 +12,7 @@ export function ShopSection({
   headingId: string;
   joinedWithPrevious: boolean;
 }) {
+  const { lead, tagline } = await getShopPage();
   return (
     <section
       aria-labelledby={headingId}
@@ -21,7 +22,7 @@ export function ShopSection({
         <h2 id={headingId} className="sr-only">
           Sklep
         </h2>
-        <ShopTeaser text={`${SHOP.lead} ${SHOP.tagline}`} campaign="strona-glowna" />
+        <ShopTeaser text={`${lead} ${tagline}`} campaign="strona-glowna" />
       </div>
     </section>
   );

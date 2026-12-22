@@ -27,6 +27,18 @@ describe("proxy", () => {
     },
   );
 
+  it.each(["/studio-lokalny/collections/oferty", "/api/oferty"])(
+    "nie pokazuje panelowi ciasteczek podglądu strony, więc ich nie kasuje (%s)",
+    (path) => {
+      const request = new NextRequest(`http://localhost:3100${path}`, {
+        headers: { cookie: "__prerender_bypass=abc; payload-token=t; __next_preview_data=def" },
+      });
+      const res = proxy(request);
+      expect(res.headers.get("x-middleware-request-cookie")).toBe("payload-token=t");
+      expect(res.headers.get("set-cookie")).toBeNull();
+    },
+  );
+
   it("przy PANEL_PATH=/admin blokuje wszystko poza /_next/", () => {
     vi.stubEnv("PANEL_PATH", "/admin");
     expect(proxy(req("/admin")).status).toBe(404);

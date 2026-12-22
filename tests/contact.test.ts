@@ -5,6 +5,7 @@ import { CONTACT_MESSAGE_MAX, initialContactMessage } from "@/lib/contact";
 describe("initialContactMessage", () => {
   it("keeps the voucher order text for ?wiadomosc=voucher", () => {
     expect(initialContactMessage("voucher")).toBe(VOUCHER.orderMessage);
+    expect(initialContactMessage("voucher", "Chcę voucher z panelu.")).toBe("Chcę voucher z panelu.");
   });
 
   it("uses any other value as the message itself, trimmed", () => {

@@ -1,0 +1,31 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "adres": "korekta-lakieru",
+      "_status": "published",
+      "zdjecie": { "id": 91, "url": "/api/media/file/studio.webp", "alt": "Korekta z panelu", "width": 1672, "height": 941, "focalX": 20, "focalY": 80, "sizes": {} },
+      "naglowek": "Korekta lakieru z panelu",
+      "wstep": "Wstęp korekty z panelu.",
+      "tresc": [{ "id": "t1", "tekst": "Pierwszy akapit korekty z panelu." }],
+      "dlaKogo": [{ "id": "d1", "tekst": "Punkt z panelu" }],
+      "etapy": [{ "id": "e1", "tytul": "Etap z panelu", "tekst": "Opis etapu z panelu." }],
+      "faq": [{ "id": "f1", "pytanie": "Pytanie z panelu?", "odpowiedz": "Odpowiedź z panelu." }],
+      "sklep": "Zachęta korekty z panelu."
+    },
+    {
+      "id": 2,
+      "adres": "czyszczenie-wnetrza",
+      "_status": "published",
+      "zdjecie": null,
+      "naglowek": "Wnętrze z panelu",
+      "wstep": "",
+      "tresc": [],
+      "dlaKogo": [],
+      "etapy": [],
+      "faq": [],
+      "sklep": null
+    },
+    { "id": 3, "_status": "published", "naglowek": "Dokument bez adresu" }
+  ]
+}

@@ -4,9 +4,10 @@ import path from "node:path";
 import { del, list, put } from "@vercel/blob";
 import type { Endpoint } from "payload";
 import { backupsToDelete, encryptBackup } from "../lib/backup";
+import { deleteDraftShells } from "../lib/draft-shells";
 
-const COLLECTIONS = ["oferty", "paski", "realizacje", "media"] as const;
-const GLOBALS = ["strona-glowna"] as const;
+const COLLECTIONS = ["oferty", "paski", "realizacje", "podstrony-uslug", "media"] as const;
+const GLOBALS = ["strona-glowna", "o-nas", "voucher", "sklep", "dane-firmy"] as const;
 
 function tokenMatches(header: string | null, secret: string): boolean {
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -32,6 +33,11 @@ export const backupEndpoint: Endpoint = {
     }
 
     const now = new Date();
+    try {
+      await deleteDraftShells(req.payload, now);
+    } catch {
+      req.payload.logger.error("Kopia: nie udało się usunąć pustych szkiców, kopia jest robiona dalej.");
+    }
     const data: Record<string, unknown> = {};
     for (const collection of COLLECTIONS) {
       const result = await req.payload.find({

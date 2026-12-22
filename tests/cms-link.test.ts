@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COMPANY_PHONE_HREF } from "@/content/company";
 import { BACKGROUND_CLASS, resolveCmsLink, toCmsLink } from "@/lib/cms/link";
 
 describe("toCmsLink", () => {
@@ -10,13 +11,14 @@ describe("toCmsLink", () => {
     });
   });
 
-  it("telefon zamienia numer na tel:", () => {
-    expect(toCmsLink({ rodzaj: "telefon", url: "+48 537 897 951", etykieta: " Zadzwoń " })).toEqual({
-      kind: "telefon",
-      href: "tel:+48537897951",
-      label: "Zadzwoń",
-    });
-    expect(toCmsLink({ rodzaj: "telefon", url: "abc" })).toBeNull();
+  it("telefon wskazuje na numer firmy, bez względu na wpisany url", () => {
+    for (const url of [undefined, "+48 111 222 333", "abc"]) {
+      expect(toCmsLink({ rodzaj: "telefon", url, etykieta: " Zadzwoń " })).toEqual({
+        kind: "telefon",
+        href: COMPANY_PHONE_HREF,
+        label: "Zadzwoń",
+      });
+    }
   });
 
   it("adres: https i ścieżka, reszta odpada", () => {
@@ -60,7 +62,6 @@ describe("resolveCmsLink", () => {
     expect(resolveCmsLink({ rodzaj: "brak" })).toEqual({ status: "none" });
     expect(resolveCmsLink({ rodzaj: "adres", url: "javascript:alert(1)" })).toEqual({ status: "unsafe" });
     expect(resolveCmsLink({ rodzaj: "oferta" })).toEqual({ status: "unsafe" });
-    expect(resolveCmsLink({ rodzaj: "telefon", url: "abc" })).toEqual({ status: "none" });
     expect(resolveCmsLink({ rodzaj: "podstrona", sciezka: "/voucher" })).toMatchObject({ status: "link" });
   });
 });

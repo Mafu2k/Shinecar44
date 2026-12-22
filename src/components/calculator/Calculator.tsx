@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CATEGORIES, SERVICES, SIZE_IDS, SIZES, type ServiceId, type SizeId } from "@/data/services";
-import { SITE } from "@/data/site";
+import { useCompanyData } from "@/components/company/CompanyDataProvider";
 import { formatRange, formatTotal, priceFor, quoteTotal } from "@/lib/pricing";
 import { applyChange, parseCalcParams, requiredBy, toCalcSearch, type CalcState } from "@/lib/selection";
 import { buildQuoteText, saveQuote } from "@/lib/quote";
@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics";
 import { CATEGORY_ICON, IconChevron, IconLock, IconPhone, IconSend } from "@/components/icons";
 
 export function Calculator() {
+  const company = useCompanyData();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -156,8 +157,8 @@ export function Calculator() {
         </div>
         <p className="mt-6 text-sm text-graphite">
           Interesuje cię usługa, której nie ma w kalkulatorze?{" "}
-          <a href={SITE.phoneHref} className="font-semibold text-ink underline">Zadzwoń</a> lub{" "}
-          <a href={SITE.emailHref} className="font-semibold text-ink underline">napisz do nas</a>, a przygotujemy
+          <a href={company.phoneHref} className="font-semibold text-ink underline">Zadzwoń</a> lub{" "}
+          <a href={company.emailHref} className="font-semibold text-ink underline">napisz do nas</a>, a przygotujemy
           indywidualną wycenę.
         </p>
       </div>
@@ -194,7 +195,7 @@ export function Calculator() {
           <IconSend /> Zapytaj o tę wycenę
         </button>
         <p role="status" className="mt-2 min-h-5 text-sm text-red-hot">{hint}</p>
-        <a href={SITE.phoneHref} data-place="kalkulator" className="btn btn-ghost mt-1 w-full">
+        <a href={company.phoneHref} data-place="kalkulator" className="btn btn-ghost mt-1 w-full">
           <IconPhone /> Zadzwoń po wycenę
         </a>
       </aside>

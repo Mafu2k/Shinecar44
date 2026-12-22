@@ -145,12 +145,12 @@ describe("kolekcja paski", () => {
     await expect(create(base({ gdzie: "wybrane", strony: ["/admin"] }))).rejects.toThrow();
   });
 
-  it("link telefon: cyfry, spacje i +", async () => {
-    const ok = await create(base({ link: { rodzaj: "telefon", url: "+48 537 897 951" } }));
-    expect(ok.link?.url).toBe("+48 537 897 951");
-    for (const url of ["abc", "tel:+48537897951", "+48 537 897 951; javascript:x", "12"]) {
-      await expect(create(base({ link: { rodzaj: "telefon", url } }))).rejects.toThrow();
-    }
+  it("link telefon zapisuje się bez numeru, a podany numer jest czyszczony", async () => {
+    const empty = await create(base({ link: { rodzaj: "telefon" } }));
+    expect(empty.link).toMatchObject({ rodzaj: "telefon" });
+    expect(empty.link?.url ?? null).toBeNull();
+    const stale = await create(base({ link: { rodzaj: "telefon", url: "+48 537 897 951" } }));
+    expect(stale.link?.url ?? null).toBeNull();
   });
 
   it("link adres: tylko https: albo ścieżka /", async () => {
@@ -166,9 +166,6 @@ describe("kolekcja paski", () => {
   it("niebezpieczny adres jest odrzucany także w szkicu", async () => {
     await expect(
       create(base({ _status: "draft", link: { rodzaj: "adres", url: "javascript:alert(1)" } })),
-    ).rejects.toThrow();
-    await expect(
-      create(base({ _status: "draft", link: { rodzaj: "telefon", url: "abc" } })),
     ).rejects.toThrow();
     const bar = await create(base({ tekst: "Bezpieczny" }));
     await expect(

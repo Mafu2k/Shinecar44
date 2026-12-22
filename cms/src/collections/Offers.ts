@@ -3,10 +3,14 @@ import { ValidationError, type CollectionConfig, type FieldHook } from "payload"
 import { canReadPublishedForSite, canReadVersions, canTrashOrOwnerDelete, isEditor } from "../access";
 import { ctaField, isSafeUrl, LINK_ERROR } from "../fields/cta";
 import { seoField } from "../fields/seo";
+import { DOCUMENT_PATHS } from "../lib/preview";
 import { notifyHooks } from "../hooks/notify-site";
 import { forcePublishedForSite } from "../hooks/site-published-only";
 import { slugField } from "../fields/slug";
 import { CATEGORY_PAGE, type ServicePageSlug } from "../../../src/data/services";
+import { newDocLabel } from "../fields/admin-labels";
+import { DATE_TIME_PICKER } from "../fields/date";
+import { hideDraftShells } from "../lib/draft-shells";
 
 export const OFFERS_SLUG = "oferty";
 
@@ -58,13 +62,16 @@ export const Offers: CollectionConfig = {
   labels: { singular: "Oferta specjalna", plural: "Oferty specjalne" },
   orderable: true,
   trash: true,
-  versions: { drafts: true, maxPerDoc: 25 },
+  versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 25 },
   admin: {
     useAsTitle: "tytul",
+    baseFilter: hideDraftShells("oferty"),
+    components: { edit: { beforeDocumentControls: newDocLabel("Nowa oferta", "tytul") } },
     defaultColumns: ["tytul", "od", "do", "naGlownej", "_status"],
   },
   hooks: {
     beforeOperation: [forcePublishedForSite],
+    beforeChange: [notify.beforeChange],
     afterChange: [notify.afterChange],
     afterDelete: [notify.afterDelete],
   },
@@ -229,7 +236,7 @@ export const Offers: CollectionConfig = {
       label: "Widoczna od",
       admin: {
         description: "Od kiedy oferta ma być widoczna. Puste = od razu po opublikowaniu.",
-        date: { pickerAppearance: "dayAndTime" },
+        date: { ...DATE_TIME_PICKER },
       },
     },
     {
@@ -238,7 +245,7 @@ export const Offers: CollectionConfig = {
       label: "Widoczna do",
       admin: {
         description: "Do której godziny oferta ma być widoczna. Puste = oferta stała.",
-        date: { pickerAppearance: "dayAndTime" },
+        date: { ...DATE_TIME_PICKER },
       },
       validate: (value: string | Date | null | undefined, { siblingData }: { siblingData: { od?: string | Date | null } }) => {
         if (!value) return true;
@@ -258,7 +265,7 @@ export const Offers: CollectionConfig = {
       defaultValue: false,
       admin: { description: "Zaznacz, aby oferta była widoczna także na stronie głównej." },
     },
-    seoField,
+    seoField({ path: DOCUMENT_PATHS.oferty }),
   ],
 };
 

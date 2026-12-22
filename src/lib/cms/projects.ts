@@ -21,6 +21,8 @@ export const PROJECTS_TAG = "realizacje";
 
 export const PROJECTS_QUERY = "/realizacje?where[_status][equals]=published&sort=_order&depth=1&limit=100";
 
+export const PROJECTS_DRAFT_QUERY = "/realizacje?sort=_order&depth=1&limit=100&draft=true";
+
 const MAX_IMAGES = 8;
 
 function defaultAlt(vehicle: string, title: string): string {
@@ -97,6 +99,7 @@ export async function getProjectsCached(): Promise<CmsResult<Project[]>> {
   cacheTag(PROJECTS_TAG);
   const result = await readWithSnapshot({
     panel: fetchProjects,
+    draftPath: PROJECTS_DRAFT_QUERY,
     key: "realizacje",
     parse: parseProjectsList,
     fallback: FALLBACK_PROJECTS,

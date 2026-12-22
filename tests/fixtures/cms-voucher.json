@@ -1,0 +1,17 @@
+{
+  "globalType": "voucher",
+  "_status": "published",
+  "znaczek": "Na święta",
+  "tytul": "Voucher z panelu",
+  "wstep": "Wstęp vouchera z panelu.",
+  "naglowek": "Nagłówek sekcji z panelu",
+  "tekst": "Opis vouchera z panelu.",
+  "punkty": [{ "id": "p1", "tekst": "Punkt pierwszy" }, { "id": "p2", "tekst": "Punkt drugi" }],
+  "uwaga": "Uwaga z panelu.",
+  "okladka": { "id": 91, "url": "/api/media/file/voucher-okladka.webp", "alt": "Okładka z panelu", "width": 1000, "height": 933, "focalX": 50, "focalY": 50, "sizes": {} },
+  "wnetrze": { "id": 92, "url": "/api/media/file/voucher-srodek.webp", "alt": "Wnętrze z panelu", "width": 1800, "height": 777, "focalX": 50, "focalY": 50, "sizes": {} },
+  "podpisWnetrza": "Podpis z panelu.",
+  "wiadomosc": "Chcę voucher z panelu.",
+  "zachetaSklepu": "Zachęta z panelu.",
+  "tytulNaStronieGlownej": "Voucher w bloku z panelu"
+}

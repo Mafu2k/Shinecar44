@@ -214,13 +214,13 @@ test("zdjęcie 12 MP z telefonu w Bibliotece zdjęć: zmniejszone przed wysłani
   await expectStoredPortrait(page, doc);
 });
 
-test("szuflada „Stwórz nowy” z pola zdjęcia w ofercie też zmniejsza zdjęcie", async ({ page }) => {
+test("szuflada „Dodaj” z pola zdjęcia w ofercie też zmniejsza zdjęcie", async ({ page }) => {
   await login(page);
   await page.goto(`${PANEL}/collections/oferty/create`);
   await page.waitForLoadState("networkidle");
   const drawer = page.locator(".drawer--is-open");
   await expect(async () => {
-    await page.locator("#field-zdjecie").getByRole("button", { name: "Stwórz nowy" }).click();
+    await page.locator("#field-zdjecie").getByRole("button", { name: "Dodaj", exact: true }).click();
     await expect(drawer).toHaveCount(1, { timeout: 2_000 });
   }).toPass({ timeout: 60_000 });
   await drawer.locator("#field-alt").fill(ALT);
@@ -277,4 +277,58 @@ test("duży PNG z przezroczystością zostaje PNG z przezroczystością, ale mni
   };
   expect(await alphaMean(200)).toBeGreaterThan(250);
   expect(await alphaMean(1800)).toBeLessThan(5);
+});
+
+test("punkt ostrości na telefonie 390 px: stuknięcie w zdjęcie go ustawia, a „Zapisz” zapisuje", async ({ page }) => {
+  expect(page.viewportSize()?.width).toBe(390);
+  await login(page);
+  await page.goto(PANEL);
+  const created = await page.request.post("/api/media", {
+    headers: { Origin: new URL(page.url()).origin },
+    multipart: {
+      file: { name: "punkt.jpg", mimeType: "image/jpeg", buffer: await readFile(path.join(CMS_DIR, "tests/fixtures/ok.jpg")) },
+      _payload: JSON.stringify({ alt: ALT }),
+    },
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const { doc } = (await created.json()) as { doc: { id: number; focalX: number; focalY: number } };
+  expect([doc.focalX, doc.focalY]).toEqual([50, 50]);
+
+  await page.goto(`${PANEL}/collections/media/${doc.id}`);
+  await page.waitForLoadState("networkidle");
+  const area = page.locator(".cp-pick-area");
+  await area.scrollIntoViewIfNeeded();
+  const box = (await area.locator("img").boundingBox())!;
+  expect(box.width).toBeGreaterThan(250);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await page.touchscreen.tap(box.x + box.width * 0.25, box.y + box.height * 0.75);
+
+  await expect(page.getByLabel("Od lewej (%)")).toHaveValue("25");
+  await expect(page.getByLabel("Od góry (%)")).toHaveValue("75");
+  await expect(area.locator(".cp-pick-mark")).toHaveAttribute("style", /left: 25%; top: 75%/);
+  await expect(page.locator(".cp-img").first()).toHaveCSS("object-position", "25% 75%");
+
+  await area.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(page.getByLabel("Od lewej (%)")).toHaveValue("26");
+  await expect(page.getByLabel("Od góry (%)")).toHaveValue("65");
+  await page.getByLabel("Od lewej (%)").fill("30");
+  await expect(area.locator(".cp-pick-mark")).toHaveAttribute("style", /left: 30%; top: 65%/);
+
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "PATCH" && new URL(response.url()).pathname === `/api/media/${doc.id}`,
+  );
+  await page.locator("#action-save").click();
+  const res = await saved;
+  expect(res.status()).toBe(200);
+  const stored = (await (
+    await page.request.get(`/api/media/${doc.id}?depth=0`, { headers: { Origin: new URL(page.url()).origin } })
+  ).json()) as { focalX: number; focalY: number };
+  expect([stored.focalX, stored.focalY]).toEqual([30, 65]);
+
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByLabel("Od lewej (%)")).toHaveValue("30");
+  await expect(page.getByLabel("Od góry (%)")).toHaveValue("65");
 });

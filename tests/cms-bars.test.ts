@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { COMPANY_PHONE_HREF } from "@/content/company";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fixture from "./fixtures/cms-paski.json";
 
@@ -80,10 +81,10 @@ describe("parseBars", () => {
     });
   });
 
-  it("telefon daje link tel: z samymi cyframi, a odliczanie wymaga końca", () => {
+  it("telefon wskazuje na numer firmy, a odliczanie wymaga końca", () => {
     const [, voucher, ceramic] = parseBars(fixture);
     expect(voucher).toMatchObject({
-      href: "tel:+48537897951",
+      href: COMPANY_PHONE_HREF,
       countdown: true,
       endsAt: "2026-12-23T18:06:36.633Z",
       paths: ["/", "/voucher"],
@@ -104,13 +105,13 @@ describe("parseBars", () => {
     expect(parseBars(list(unsafe, doc(0))).map((b) => b.id)).toEqual(["1"]);
   });
 
-  it("niepoprawny numer telefonu albo podstrona usuwa tylko link", () => {
+  it("niepoprawna podstrona usuwa tylko link, a telefon nie zależy od wpisanego numeru", () => {
     const phone = doc(1);
     phone.link.url = "zadzwoń do nas";
     const page = doc(0);
     page.link.sciezka = "//obcy.example";
     const [a, b] = parseBars(list(phone, page));
-    expect(a).toMatchObject({ id: "2", href: null });
+    expect(a).toMatchObject({ id: "2", href: COMPANY_PHONE_HREF });
     expect(b).toMatchObject({ id: "1", href: null });
   });
 

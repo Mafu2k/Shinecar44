@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { FALLBACK_COMPANY } from "@/content/company";
 import { SERVICE_IDS } from "@/data/services";
-import { NAV, SITE, STATIC_ROUTES, shopLink } from "@/data/site";
+import { NAV, STATIC_ROUTES, shopLink } from "@/data/site";
 import { SERVICE_PAGES, servicePage, servicesOnPage } from "@/content/service-pages";
 import { GALLERY } from "@/content/gallery";
 import { REVIEWS } from "@/content/reviews";
@@ -47,9 +48,9 @@ describe("site data", () => {
   });
 
   it("keeps the business details identical to the live site", () => {
-    expect(SITE.phoneHref).toBe("tel:+48537897951");
-    expect(SITE.address.street).toBe("ul. Thomasa Woodrowa Wilsona 55");
-    expect(SITE.address.postalCode).toBe("44-190");
+    expect(FALLBACK_COMPANY.phoneHref).toBe("tel:+48537897951");
+    expect(FALLBACK_COMPANY.address.street).toBe("ul. Thomasa Woodrowa Wilsona 55");
+    expect(FALLBACK_COMPANY.address.postalCode).toBe("44-190");
   });
 
   it("navigates only to known routes", () => {

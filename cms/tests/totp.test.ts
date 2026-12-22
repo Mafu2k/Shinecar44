@@ -102,7 +102,7 @@ describe("TOTP z wymuszoną konfiguracją", () => {
         data: { enableAPIKey: true, apiKey: randomUUID() },
       }),
     ).rejects.toMatchObject({
-      data: { errors: [{ path: "enableAPIKey", message: "Klucz API może mieć tylko konto strony." }] },
+      data: { errors: [{ path: "enableAPIKey", message: "Klucz API może mieć tylko konto strony albo podglądu." }] },
     });
   });
 });

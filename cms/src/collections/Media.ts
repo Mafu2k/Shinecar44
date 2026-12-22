@@ -3,10 +3,22 @@ import { totpAccess } from "payload-totp";
 import { canReadContent, canTrashOrOwnerDelete, isEditor, isMediaFileRequest } from "../access";
 import { notifyHooks } from "../hooks/notify-site";
 import { ALLOWED_IMAGE_TYPES, NOT_AN_IMAGE_MESSAGE, sniffImage } from "../security/image-sniff";
+import { newDocLabel } from "../fields/admin-labels";
 
 export const MEDIA_SLUG = "media";
 
-const notify = notifyHooks(["oferty", "paski", "realizacje", "strona-glowna"]);
+export const MEDIA_NOTIFY_TAGS = [
+  "oferty",
+  "paski",
+  "realizacje",
+  "strona-glowna",
+  "o-nas",
+  "voucher",
+  "sklep",
+  "podstrony-uslug",
+];
+
+const notify = notifyHooks(MEDIA_NOTIFY_TAGS);
 
 export const MAX_UPLOAD_BYTES = 4_000_000;
 
@@ -23,7 +35,11 @@ export const Media: CollectionConfig = {
   slug: MEDIA_SLUG,
   labels: { singular: "Zdjęcie", plural: "Zdjęcia" },
   trash: true,
-  admin: { useAsTitle: "alt", defaultColumns: ["filename", "alt", "createdAt"] },
+  admin: {
+    useAsTitle: "alt",
+    defaultColumns: ["filename", "alt", "createdAt"],
+    components: { edit: { beforeDocumentControls: newDocLabel("Nowe zdjęcie") } },
+  },
   custom: { totp: { disableAccessWrapper: { read: true } } },
   access: {
     read: readMedia,

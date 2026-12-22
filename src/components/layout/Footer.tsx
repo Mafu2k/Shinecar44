@@ -1,18 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SITE, shopLink } from "@/data/site";
+import { formatHours, getCompanyData } from "@/lib/cms/company";
 import { SERVICE_PAGES } from "@/content/service-pages";
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { CurrentYear } from "@/components/layout/CurrentYear";
-import { IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconTiktok } from "@/components/icons";
+import { IconClock, IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconTiktok } from "@/components/icons";
 
 const SOCIAL = [
-  { href: SITE.social.facebook, label: "Facebook", Icon: IconFacebook },
-  { href: SITE.social.instagram, label: "Instagram", Icon: IconInstagram },
-  { href: SITE.social.tiktok, label: "TikTok", Icon: IconTiktok },
-];
+  { key: "facebook", label: "Facebook", Icon: IconFacebook },
+  { key: "instagram", label: "Instagram", Icon: IconInstagram },
+  { key: "tiktok", label: "TikTok", Icon: IconTiktok },
+] as const;
 
-export function Footer() {
+export async function Footer() {
+  const company = await getCompanyData();
+  const hours = formatHours(company.hours);
   return (
     <footer className="bg-void pb-24 text-mist md:pb-0">
       <div className="light-rule" />
@@ -23,10 +26,10 @@ export function Footer() {
             Studio detailingu w Knurowie. Do każdego auta podchodzimy tak, jakby było nasze.
           </p>
           <ul className="mt-6 flex gap-2">
-            {SOCIAL.map(({ href, label, Icon }) => (
-              <li key={label}>
+            {SOCIAL.filter(({ key }) => company.social[key]).map(({ key, label, Icon }) => (
+              <li key={key}>
                 <a
-                  href={href}
+                  href={company.social[key]}
                   target="_blank"
                   rel="noopener"
                   aria-label={`${label} (nowa karta)`}
@@ -74,16 +77,26 @@ export function Footer() {
           <address className="mt-4 space-y-3 text-[0.95rem] not-italic">
             <a href={SITE.googleMapsUrl} target="_blank" rel="noopener" className="flex gap-3 hover:text-white">
               <IconPin className="mt-1 shrink-0 text-red-hot" />
-              <span>{SITE.address.street}<br />{SITE.address.postalCode} {SITE.address.city}</span>
+              <span>{company.address.street}<br />{company.address.postalCode} {company.address.city}</span>
             </a>
-            <a href={SITE.phoneHref} className="flex items-center gap-3 font-semibold text-white hover:text-red-hot">
+            <a href={company.phoneHref} className="flex items-center gap-3 font-semibold text-white hover:text-red-hot">
               <IconPhone className="shrink-0 text-red-hot" />
-              {SITE.phone}
+              {company.phone}
             </a>
-            <a href={SITE.emailHref} className="flex items-center gap-3 hover:text-white">
+            <a href={company.emailHref} className="flex items-center gap-3 hover:text-white">
               <IconMail className="shrink-0 text-red-hot" />
-              {SITE.email}
+              {company.email}
             </a>
+            {hours.length ? (
+              <div className="flex gap-3">
+                <IconClock className="mt-1 shrink-0 text-red-hot" />
+                <ul aria-label="Godziny otwarcia" className="tabular">
+                  {hours.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </address>
         </div>
       </div>

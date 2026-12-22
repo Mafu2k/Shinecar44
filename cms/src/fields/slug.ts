@@ -8,6 +8,7 @@ export function slugField(collection: CollectionSlug, from: string): Field {
     label: "Adres w internecie",
     unique: true,
     index: true,
+    custom: { derived: true },
     admin: {
       description:
         "Końcówka adresu strony, np. „rabat-na-pranie”. Tworzy się sama z tytułu. Zmieniaj tylko, jeśli to naprawdę potrzebne: stary link przestanie działać.",

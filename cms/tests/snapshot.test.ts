@@ -7,10 +7,30 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Media, User } from "../src/payload-types";
 import { getTestPayload } from "./helpers";
 
-const blob = vi.hoisted(() => ({ put: vi.fn(async () => ({ url: "https://blob.example/migawka/tresci.json" })) }));
+const blob = vi.hoisted(() => {
+  const url = "https://sklep.public.blob.vercel-storage.com/migawka/tresci.json";
+  const store = { body: null as string | null };
+  return {
+    url,
+    store,
+    put: vi.fn(async (_path: string, body: string) => {
+      store.body = body;
+      return { url };
+    }),
+    head: vi.fn(async () => {
+      if (store.body === null) throw new Error("BlobNotFoundError");
+      return { url };
+    }),
+    get: vi.fn(async (_url: string, _options: unknown) =>
+      store.body === null ? null : { statusCode: 200, stream: new Response(store.body).body },
+    ),
+  };
+});
 vi.mock("@vercel/blob", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@vercel/blob")>()),
   put: blob.put,
+  head: blob.head,
+  get: blob.get,
 }));
 
 import { seed } from "../src/seed";
@@ -18,6 +38,7 @@ import {
   SNAPSHOT_PATH,
   buildSnapshot,
   createSnapshotQueue,
+  scheduleSnapshot,
   snapshotIdle,
   snapshotTarget,
   writeSnapshot,
@@ -109,6 +130,9 @@ describe("migawka ostatniej opublikowanej treści", () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     blob.put.mockClear();
+    blob.head.mockClear();
+    blob.get.mockClear();
+    blob.store.body = null;
   });
 
   it("treść z seedu: migawka ma oferty, realizacje i układ, a plik jest daleko poniżej 4,5 MB", async () => {
@@ -233,6 +257,153 @@ describe("migawka ostatniej opublikowanej treści", () => {
       token: "token-testowy",
     });
     expect(existsSync(path.join(dir, "tresci.json"))).toBe(false);
+  });
+
+  it("dwie migawki o tej samej treści dają jeden zapis, zmiana treści kolejny", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    await scheduleSnapshot(payload);
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(1);
+
+    await create("paski", { tekst: "Pasek zmienia migawkę", _status: "published" });
+    await snapshotIdle();
+    expect(blob.put).toHaveBeenCalledTimes(2);
+  });
+
+  it("zapisana migawka różni się od ostatnio zapisanej przez ten proces (inna instancja): zapis", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    await scheduleSnapshot(payload);
+    const mine = blob.store.body!;
+    blob.store.body = JSON.stringify({ ...JSON.parse(mine), paski: { docs: [] } });
+    blob.put.mockClear();
+
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(blob.store.body!).paski).toEqual(JSON.parse(mine).paski);
+  });
+
+  it("zapisaną migawkę czyta świeżo, z pominięciem pamięci podręcznej CDN", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    await scheduleSnapshot(payload);
+    await scheduleSnapshot(payload);
+    expect(blob.head).toHaveBeenLastCalledWith("migawka/tresci.json", {
+      token: "token-testowy",
+      abortSignal: expect.any(AbortSignal),
+    });
+    const [url, options] = blob.get.mock.calls.at(-1)!;
+    expect(url).toMatch(new RegExp(`^${blob.url}\\?v=\\d+$`));
+    expect(options).toMatchObject({
+      access: "public",
+      token: "token-testowy",
+      abortSignal: expect.any(AbortSignal),
+    });
+  });
+
+  it("nieudany odczyt zapisanej migawki nie blokuje zapisu", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    await scheduleSnapshot(payload);
+    blob.put.mockClear();
+    blob.get.mockRejectedValueOnce(new Error("Blob nie odpowiada"));
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(1);
+    blob.put.mockClear();
+    blob.store.body = "to nie json";
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(1);
+  });
+
+  it("zawieszony odczyt zapisanej migawki jest przerywany i migawka zostaje zapisana", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    await scheduleSnapshot(payload);
+    blob.put.mockClear();
+    blob.get.mockImplementationOnce(
+      (_url, options) =>
+        new Promise((_, reject) => {
+          const { abortSignal } = options as { abortSignal?: AbortSignal };
+          abortSignal?.addEventListener("abort", () => reject(abortSignal.reason), { once: true });
+        }),
+    );
+    const started = performance.now();
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(1);
+    expect(performance.now() - started).toBeLessThan(9000);
+  }, 20_000);
+
+  it("zawieszony head jest przerywany błędem AbortError i migawka zostaje zapisana", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    await scheduleSnapshot(payload);
+    blob.put.mockClear();
+    let signal: AbortSignal | undefined;
+    blob.head.mockImplementationOnce((...args: unknown[]) => {
+      signal = (args[1] as { abortSignal?: AbortSignal }).abortSignal;
+      return new Promise<never>(() => {});
+    });
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(1);
+    expect(signal?.aborted).toBe(true);
+    expect((signal?.reason as Error).name).toBe("AbortError");
+  }, 20_000);
+
+  it("lokalnie porównuje z plikiem: ta sama treść bez zapisu, podmieniony plik nadpisany", async () => {
+    const dir = tempDir();
+    vi.stubEnv("SNAPSHOT_LOCAL_DIR", dir);
+    await scheduleSnapshot(payload);
+    const first = readSnapshot(dir);
+    await scheduleSnapshot(payload);
+    expect(readSnapshot(dir).generatedAt).toBe(first.generatedAt);
+
+    writeFileSync(path.join(dir, "tresci.json"), JSON.stringify({ ...first, paski: { docs: [] } }));
+    await scheduleSnapshot(payload);
+    expect(readSnapshot(dir).paski).toEqual(first.paski);
+  });
+
+  it("po nieudanym zapisie ta sama treść jest zapisywana ponownie", async () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token-testowy");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await create("paski", { tekst: "Pasek przed awarią", _status: "published" });
+    await snapshotIdle();
+    blob.put.mockClear();
+    blob.put.mockRejectedValueOnce(new Error("Blob leży"));
+    await create("paski", { tekst: "Pasek w czasie awarii", _status: "published" });
+    await snapshotIdle();
+    await scheduleSnapshot(payload);
+    expect(blob.put).toHaveBeenCalledTimes(2);
+  });
+
+  it("brakujący global albo kolekcja nie ma klucza; istniejące są czytane jak przez stronę", async () => {
+    const present = await buildSnapshot(payload);
+    expect(present["dane-firmy"]).toMatchObject({ globalType: "dane-firmy" });
+    for (const slug of ["o-nas", "voucher", "sklep"]) {
+      expect(present[slug as "o-nas"]).toMatchObject({ globalType: slug });
+    }
+    expect(present["podstrony-uslug"]).toMatchObject({ docs: expect.any(Array) });
+
+    const find = vi.fn(async ({ collection }: { collection: string }) => ({ docs: [collection] }));
+    const findGlobal = vi.fn(async ({ slug }: { slug: string }) => ({ globalType: slug }));
+    const fake = {
+      collections: { "podstrony-uslug": { config: { versions: { drafts: true } } } },
+      config: { globals: ["dane-firmy", "o-nas", "voucher", "sklep"].map((slug) => ({ slug })) },
+      find,
+      findGlobal,
+    } as unknown as Payload;
+    const full = await buildSnapshot(fake);
+    expect(full["dane-firmy"]).toEqual({ globalType: "dane-firmy" });
+    expect(full["o-nas"]).toEqual({ globalType: "o-nas" });
+    expect(full.voucher).toEqual({ globalType: "voucher" });
+    expect(full.sklep).toEqual({ globalType: "sklep" });
+    expect(full["podstrony-uslug"]).toEqual({ docs: ["podstrony-uslug"] });
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: "podstrony-uslug",
+        where: { _status: { equals: "published" } },
+        depth: 1,
+        draft: false,
+        overrideAccess: false,
+      }),
+    );
+    expect(findGlobal).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "dane-firmy", depth: 1, draft: false, overrideAccess: false }),
+    );
   });
 
   it("bez tokena Blob i bez SNAPSHOT_LOCAL_DIR nic nie zapisuje", async () => {

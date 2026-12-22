@@ -13,6 +13,8 @@ import { ServicesBlock } from "../blocks/Services";
 import { ShopBlock } from "../blocks/Shop";
 import { TilesBlock } from "../blocks/Tiles";
 import { VoucherBlock } from "../blocks/Voucher";
+import { seoField } from "../fields/seo";
+import { DOCUMENT_PATHS } from "../lib/preview";
 import { notifyGlobalHook } from "../hooks/notify-site";
 import { publishedGlobalForSite } from "../hooks/site-published-only";
 
@@ -29,17 +31,20 @@ const validateBlocks: BlocksFieldValidation = (value, options) => {
   return blocksValidation(value, options);
 };
 
+const notify = notifyGlobalHook(["strona-glowna"]);
+
 export const HomePage: GlobalConfig = {
   slug: HOME_SLUG,
   label: "Strona główna",
-  versions: { drafts: true, max: 30 },
+  versions: { drafts: { autosave: { interval: 800 } }, max: 30 },
   admin: {
     description:
       "Sekcje strony głównej od góry do dołu. Przeciągnij, aby zmienić kolejność. Ukryta sekcja zostaje w układzie, ale nie pokazuje się na stronie.",
   },
   hooks: {
     beforeRead: [publishedGlobalForSite],
-    afterChange: [notifyGlobalHook(["strona-glowna"])],
+    beforeChange: [notify.beforeChange],
+    afterChange: [notify.afterChange],
   },
   access: {
     read: canReadPublishedForSite,
@@ -51,7 +56,7 @@ export const HomePage: GlobalConfig = {
       name: "bloki",
       type: "blocks",
       label: "Sekcje strony",
-      labels: { singular: "Sekcja", plural: "Sekcje" },
+      labels: { singular: "sekcję", plural: "Sekcje" },
       required: true,
       minRows: 1,
       maxRows: 20,
@@ -75,5 +80,6 @@ export const HomePage: GlobalConfig = {
         BannerBlock,
       ],
     },
+    seoField({ path: DOCUMENT_PATHS["strona-glowna"] }),
   ],
 };

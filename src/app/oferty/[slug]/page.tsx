@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { servicePage } from "@/content/service-pages";
-import { getOfferBySlug, getOffers } from "@/lib/cms/offers";
-import { isWithinWindow } from "@/lib/cms/schedule";
+import { getServicePage } from "@/lib/cms/service-pages";
+import { isDraftMode } from "@/lib/cms/draft";
+import { getOfferBySlug, getOffers, isOfferViewable } from "@/lib/cms/offers";
 import { breadcrumbJsonLd, offerJsonLd } from "@/lib/jsonld";
-import { pageMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
+import { cmsImageUrl } from "@/lib/cms/schemas";
 import { JsonLd } from "@/components/JsonLd";
 import { CmsPicture } from "@/components/CmsPicture";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -25,12 +27,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/oferty/[slug]">): Promise<Metadata> {
   const offer = await getOfferBySlug((await params).slug);
   if (!offer) return {};
-  const image = offer.seo.image ?? offer.image;
-  return pageMetadata({
-    title: offer.seo.title ?? offer.title,
-    description: offer.seo.description ?? offer.teaser,
+  return buildPageMetadata({
+    seo: offer.seo,
+    defaults: { title: offer.title, description: offer.teaser, image: cmsImageUrl(offer.image) },
     path: `/oferty/${offer.slug}`,
-    image: image.sizes.at(-1)?.url ?? image.url,
   });
 }
 
@@ -55,7 +55,7 @@ async function ActiveOffer({ params }: Pick<PageProps<"/oferty/[slug]">, "params
   if (!offer) notFound();
   await connection();
   const now = new Date();
-  if (!isWithinWindow(offer.startsAt, offer.endsAt, now)) notFound();
+  if (!isOfferViewable(offer, now, await isDraftMode())) notFound();
 
   const path = `/oferty/${offer.slug}`;
   const crumbs = [
@@ -63,7 +63,8 @@ async function ActiveOffer({ params }: Pick<PageProps<"/oferty/[slug]">, "params
     { name: "Oferty", path: "/oferty" },
     { name: offer.title, path },
   ];
-  const service = offer.service ? servicePage(offer.service) : undefined;
+  const known = offer.service ? servicePage(offer.service) : undefined;
+  const service = known ? await getServicePage(known.slug) : undefined;
   const place = `oferta-${offer.slug}`;
   const hasDetails = offer.bodyHtml !== "" || offer.terms !== null;
 

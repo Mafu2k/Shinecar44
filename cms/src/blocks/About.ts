@@ -1,6 +1,10 @@
 import type { Block } from "payload";
 import { HOME } from "../../../src/content/home";
 import { blockAdmin, blockBaseFields, blockLinkField, sectionTitleField } from "./shared";
+import { arrayLabels } from "../fields/admin-labels";
+
+const paragraphRows = arrayLabels("Akapit", "akapit", "Akapity");
+const highlightRows = arrayLabels("Wyróżnik", "wyróżnik", "Wyróżniki");
 
 export const AboutBlock: Block = {
   slug: "o-nas",
@@ -20,11 +24,11 @@ export const AboutBlock: Block = {
       name: "akapity",
       type: "array",
       label: "Akapity",
-      labels: { singular: "Akapit", plural: "Akapity" },
+      labels: paragraphRows.labels,
       required: true,
       minRows: 1,
       maxRows: 4,
-      admin: { description: "Od 1 do 4 akapitów tekstu." },
+      admin: { components: { RowLabel: paragraphRows.rowLabel }, description: "Od 1 do 4 akapitów tekstu." },
       fields: [
         {
           name: "tekst",
@@ -40,9 +44,9 @@ export const AboutBlock: Block = {
       name: "filary",
       type: "array",
       label: "Wyróżniki",
-      labels: { singular: "Wyróżnik", plural: "Wyróżniki" },
+      labels: highlightRows.labels,
       maxRows: 4,
-      admin: { description: "Najwyżej 4 krótkie punkty z ptaszkiem, np. „Produkty premium”." },
+      admin: { components: { RowLabel: highlightRows.rowLabel }, description: "Najwyżej 4 krótkie punkty z ptaszkiem, np. „Produkty premium”." },
       fields: [
         {
           name: "tytul",

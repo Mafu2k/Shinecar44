@@ -1,6 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
-import { SITE, shopLink } from "@/data/site";
+import { FALLBACK_COMPANY } from "@/content/company";
+import { shopLink } from "@/data/site";
 import { absoluteCmsUrl } from "@/lib/cms/client";
 
 export type CmsImage = {
@@ -12,6 +13,8 @@ export type CmsImage = {
   focalY: number;
   sizes: { width: number; url: string }[];
 };
+
+export type PageSeo = { title: string | null; description: string | null; image: CmsImage | null };
 
 export type OfferPrice =
   | { kind: "brak" }
@@ -38,7 +41,7 @@ export type Offer = {
   startsAt: string | null;
   endsAt: string | null;
   featured: boolean;
-  seo: { title: string | null; description: string | null; image: CmsImage | null };
+  seo: PageSeo;
 };
 
 const positive = z.number().positive();
@@ -139,7 +142,7 @@ export function toCta(raw: z.infer<typeof rawCtaSchema>, campaign: string): Cta 
   const label = raw.etykieta?.trim() || DEFAULT_CTA_LABELS[kind];
   switch (kind) {
     case "telefon":
-      return { kind, href: SITE.phoneHref, label };
+      return { kind, href: FALLBACK_COMPANY.phoneHref, label };
     case "formularz": {
       const message = raw.wiadomosc?.trim();
       const query = message ? `?wiadomosc=${encodeURIComponent(message)}` : "";
@@ -191,6 +194,23 @@ export const optionalText = z
   .string()
   .nullish()
   .transform((value) => value?.trim() || null);
+
+export const cmsImageUrl = (image: CmsImage) => image.sizes.at(-1)?.url ?? image.url;
+
+const seoText = (max: number) => z.string().trim().min(1).max(max).optional().catch(undefined);
+
+const pageSeoSchema = z.object({ tytul: seoText(65), opis: seoText(160), obrazek: z.unknown().optional() });
+
+export function readSeo(raw: unknown): { seo?: PageSeo } {
+  const parsed = pageSeoSchema.safeParse(raw);
+  if (!parsed.success) return {};
+  const seo: PageSeo = {
+    title: parsed.data.tytul ?? null,
+    description: parsed.data.opis ?? null,
+    image: toCmsImage(parsed.data.obrazek),
+  };
+  return seo.title || seo.description || seo.image ? { seo } : {};
+}
 
 export const rawOfferSchema = z.object({
   id: z.union([z.number(), z.string().min(1)]).transform(String),

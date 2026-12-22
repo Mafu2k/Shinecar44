@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { SITE } from "@/data/site";
 import { HOME } from "@/content/home";
+import { getCompanyData } from "@/lib/cms/company";
 import { IconArrow, IconPhone } from "@/components/icons";
 
 const BACKGROUND = { czerwone: "bg-red", ciemne: "bg-ink", czarne: "bg-void" } as const;
 
-export function CtaBand({
+export async function CtaBand({
   title = HOME.cta.title,
   text = HOME.cta.text,
   href = "/kalkulator",
@@ -17,6 +17,7 @@ export function CtaBand({
   background?: keyof typeof BACKGROUND;
 }) {
   const red = background === "czerwone";
+  const { phoneHref } = await getCompanyData();
   return (
     <section className={`relative overflow-hidden ${BACKGROUND[background]} text-white`}>
       {red ? (
@@ -34,7 +35,7 @@ export function CtaBand({
           <Link href={href} className={`btn ${red ? "btn-ink" : "btn-red"}`}>
             Otwórz kalkulator <IconArrow />
           </Link>
-          <a href={SITE.phoneHref} data-place="cta-band" className="btn bg-white text-ink hover:bg-wall-deep">
+          <a href={phoneHref} data-place="cta-band" className="btn bg-white text-ink hover:bg-wall-deep">
             <IconPhone /> Zadzwoń
           </a>
         </div>

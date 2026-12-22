@@ -1,0 +1,10 @@
+{
+  "globalType": "sklep",
+  "_status": "published",
+  "tytul": "Sklep z panelu",
+  "haslo": "Hasło z panelu.",
+  "wstep": "Wstęp sklepu z panelu.",
+  "kategorie": [{ "id": "k1", "nazwa": "Woski", "tekst": "Woski na zimę." }, { "id": "k2", "nazwa": "Szampony", "tekst": "Do mycia." }],
+  "dodatki": [{ "id": "d1", "tekst": "Dodatek z panelu" }],
+  "uwaga": "Uwaga sklepu z panelu."
+}

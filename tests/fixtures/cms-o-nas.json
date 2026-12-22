@@ -1,0 +1,10 @@
+{
+  "globalType": "o-nas",
+  "_status": "published",
+  "zdjecieNaglowka": { "id": 81, "url": "/api/media/file/studio.webp", "alt": "Studio od środka", "width": 1672, "height": 941, "focalX": 30, "focalY": 70, "sizes": {} },
+  "tytul": "Studio z Knurowa",
+  "wstep": "Wstęp z panelu.",
+  "akapity": [{ "id": "a1", "tekst": "Pierwszy akapit z panelu." }, { "id": "a2", "tekst": "Drugi akapit z panelu." }],
+  "filary": [{ "id": "f1", "tytul": "Spokój", "tekst": "Bez pośpiechu" }],
+  "zdjecie": { "id": 82, "url": "/api/media/file/defender.webp", "alt": "Defender z panelu", "width": 2000, "height": 1500, "focalX": 50, "focalY": 50, "sizes": {} }
+}

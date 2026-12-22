@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { SITE } from "@/data/site";
+import { useCompanyData } from "@/components/company/CompanyDataProvider";
 import { clearQuote, readQuote, subscribeQuote } from "@/lib/quote";
 import { track } from "@/lib/analytics";
 import { initialContactMessage } from "@/lib/contact";
@@ -17,12 +17,13 @@ type Status = { kind: "idle" } | { kind: "sending" } | { kind: "ok" } | { kind: 
 const field =
   "mt-2 block w-full border-2 border-ink/15 bg-white px-4 py-3 text-ink placeholder:text-graphite/70 focus:border-ink focus:outline-none";
 
-export function ContactForm() {
+export function ContactForm({ voucherMessage }: { voucherMessage?: string }) {
   const topic = useSearchParams().get("wiadomosc");
-  return <ContactFormFields key={topic ?? ""} initialMessage={initialContactMessage(topic)} />;
+  return <ContactFormFields key={topic ?? ""} initialMessage={initialContactMessage(topic, voucherMessage)} />;
 }
 
 function ContactFormFields({ initialMessage }: { initialMessage: string }) {
+  const { phone } = useCompanyData();
   const quote = useSyncExternalStore(subscribeQuote, readQuote, () => "");
   const [message, setMessage] = useState(initialMessage);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -52,10 +53,10 @@ function ContactFormFields({ initialMessage }: { initialMessage: string }) {
         setMessage("");
         clearQuote();
       } else {
-        setStatus({ kind: "error", message: `Nie udało się wysłać. Zadzwoń: ${SITE.phone}.` });
+        setStatus({ kind: "error", message: `Nie udało się wysłać. Zadzwoń: ${phone}.` });
       }
     } catch {
-      setStatus({ kind: "error", message: `Brak połączenia. Spróbuj ponownie lub zadzwoń: ${SITE.phone}.` });
+      setStatus({ kind: "error", message: `Brak połączenia. Spróbuj ponownie lub zadzwoń: ${phone}.` });
     }
   }
 

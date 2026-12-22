@@ -17,7 +17,7 @@ try {
   if (action === "utworz") {
     await payload.create({
       collection: USERS_SLUG,
-      data: { email, password: env("E2E_HASLO"), rola: "redaktor", imie: "Test e2e" },
+      data: { email, password: env("E2E_HASLO"), rola: process.env.E2E_ROLA === "wlasciciel" ? "wlasciciel" : "redaktor", imie: "Test e2e" },
       overrideAccess: true,
     });
   } else if (action === "usun") {

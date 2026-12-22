@@ -1,5 +1,8 @@
 import type { Block, Condition } from "payload";
 import { blockAdmin, blockBaseFields, blockLinkField } from "./shared";
+import { arrayLabels } from "../fields/admin-labels";
+
+const tileRows = arrayLabels("Kafelek", "kafelek", "Kafelki");
 
 export const TILES_BLOCK_SLUG = "kafelki";
 
@@ -40,11 +43,11 @@ export const TilesBlock: Block = {
       name: "kafelki",
       type: "array",
       label: "Kafelki",
-      labels: { singular: "Kafelek", plural: "Kafelki" },
+      labels: tileRows.labels,
       required: true,
       minRows: 2,
       maxRows: 12,
-      admin: { description: "Od 2 do 12 kafelków. Kafelek ze zdjęciem w koszu nie pokaże się na stronie." },
+      admin: { components: { RowLabel: tileRows.rowLabel }, description: "Od 2 do 12 kafelków. Kafelek ze zdjęciem w koszu nie pokaże się na stronie." },
       fields: [
         {
           name: "zdjecie",

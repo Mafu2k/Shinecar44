@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     const panelUrl = process.env.PANEL_URL ?? "http://localhost:3100";
-    return [{ source: "/:path*", headers: securityHeaders(panelUrl) }];
+    return [{ source: "/:path*", headers: securityHeaders(panelUrl, process.env.SITE_URL) }];
   },
 };
 

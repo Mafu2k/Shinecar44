@@ -14,14 +14,22 @@ export function PageHeader({
   crumbs: Crumb[];
   title: string;
   lead?: string;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; position?: string };
   children?: ReactNode;
 }) {
   return (
     <section className="relative overflow-hidden bg-ink pt-28 md:pt-36">
       {image ? (
         <div className="absolute inset-0">
-          <Image src={image.src} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />
+          <Image
+            src={image.src}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-30"
+            style={image.position ? { objectPosition: image.position } : undefined}
+          />
           <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/85 to-ink/40" />
         </div>
       ) : null}
@@ -40,7 +48,7 @@ export function PageHeader({
             ))}
           </ol>
         </nav>
-        <h1 className="display mt-6 max-w-4xl text-[2.6rem] sm:text-6xl lg:text-7xl">{title}</h1>
+        <h1 className="display wrap-long mt-6 max-w-4xl text-[2.6rem] sm:text-6xl lg:text-7xl">{title}</h1>
         {lead ? <p className="mt-6 max-w-2xl text-lg text-mist md:text-xl">{lead}</p> : null}
         {children ? <div className="mt-8 flex flex-wrap gap-3">{children}</div> : null}
       </div>

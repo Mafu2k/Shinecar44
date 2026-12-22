@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FALLBACK_COMPANY } from "@/content/company";
 import fixture from "./fixtures/cms-oferty.json";
 
 const cache = vi.hoisted(() => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
 vi.mock("next/cache", () => cache);
-import { SITE, shopLink } from "@/data/site";
+import { shopLink } from "@/data/site";
 import { VOUCHER } from "@/content/voucher";
 import { CMS_TIMEOUT_MS, cmsGet } from "@/lib/cms/client";
 import { FALLBACK_OFFERS, OFFERS_QUERY, fetchOffers, getOffers, getOffersCached, parseOffers } from "@/lib/cms/offers";
@@ -108,7 +109,7 @@ describe("parseOffers", () => {
     const shop = { ...promoDoc(), przycisk: { rodzaj: "sklep", wiadomosc: null, url: null, etykieta: "Kup teraz" } };
     const link = { ...promoDoc(), przycisk: { rodzaj: "link", wiadomosc: null, url: "/voucher", etykieta: "Szczegóły" } };
     const [a, b, c] = parseOffers(withDocs(phone, shop, link));
-    expect(a!.cta).toEqual({ kind: "telefon", href: SITE.phoneHref, label: "Zadzwoń" });
+    expect(a!.cta).toEqual({ kind: "telefon", href: FALLBACK_COMPANY.phoneHref, label: "Zadzwoń" });
     expect(b!.cta).toEqual({
       kind: "sklep",
       href: shopLink("oferta-rabat-20-na-pranie-tapicerki-do-niedzieli"),

@@ -1,4 +1,4 @@
-import { SERVICES, SERVICE_IDS, type Service, type ServicePageSlug } from "@/data/services";
+import { SERVICES, SERVICE_IDS, type Service, type ServicePageSlug } from "../data/services";
 
 export interface ServicePage {
   slug: ServicePageSlug;
@@ -14,7 +14,7 @@ export interface ServicePage {
   faq: { q: string; a: string }[];
   related: ServicePageSlug[];
   shopBlurb: string;
-  image: { src: string; alt: string };
+  image: { src: string; alt: string; position?: string };
   beforeAfterSlot?: true;
 }
 

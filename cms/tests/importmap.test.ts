@@ -44,3 +44,9 @@ describe("zapisana mapa komponentów panelu", () => {
     expect(config.admin.importMap.autoGenerate).toBe(false);
   });
 });
+
+describe("mapa komponentów porównania wersji", () => {
+  it("zawiera pominięcie pola kolejności", () => {
+    expect(importMap).toContain('"/components/HiddenDiff#HiddenDiff":');
+  });
+});

@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV, SITE } from "@/data/site";
+import { NAV } from "@/data/site";
+import { useCompanyData } from "@/components/company/CompanyDataProvider";
 import { IconClose, IconMenu, IconPhone } from "@/components/icons";
 
 export function Header() {
   const pathname = usePathname();
+  const company = useCompanyData();
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
   const setOpen = (next: boolean) => setOpenAt(next ? pathname : null);
@@ -62,9 +64,9 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href={SITE.phoneHref} data-place="naglowek" className="btn btn-red hidden min-h-11 text-sm whitespace-nowrap sm:inline-flex">
+          <a href={company.phoneHref} data-place="naglowek" className="btn btn-red hidden min-h-11 text-sm whitespace-nowrap sm:inline-flex">
             <IconPhone className="text-base" />
-            {SITE.phone}
+            {company.phone}
           </a>
           <button
             type="button"
@@ -99,9 +101,9 @@ export function Header() {
             </li>
           ))}
         </ul>
-        <a href={SITE.phoneHref} className="btn btn-red mt-8 w-full">
+        <a href={company.phoneHref} className="btn btn-red mt-8 w-full">
           <IconPhone />
-          Zadzwoń: {SITE.phone}
+          Zadzwoń: {company.phone}
         </a>
       </nav>
     </header>

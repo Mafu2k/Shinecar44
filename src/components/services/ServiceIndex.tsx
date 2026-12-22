@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CATEGORY_PAGE, type CategoryId } from "@/data/services";
-import { SERVICE_PAGES, servicesOnPage } from "@/content/service-pages";
+import { CATEGORY_PAGE, type CategoryId, type ServicePageSlug } from "@/data/services";
+import { servicesOnPage } from "@/content/service-pages";
+import { getServicePages } from "@/lib/cms/service-pages";
 import { priceSpanAcrossSizes } from "@/lib/pricing";
 import { CATEGORY_ICON, IconArrow } from "@/components/icons";
 
@@ -8,18 +9,19 @@ const PAGE_CATEGORY = Object.fromEntries(
   Object.entries(CATEGORY_PAGE).map(([cat, page]) => [page, cat as CategoryId]),
 ) as Record<string, CategoryId>;
 
-function fromPrice(slug: (typeof SERVICE_PAGES)[number]["slug"]): string {
+function fromPrice(slug: ServicePageSlug): string {
   const mins = servicesOnPage(slug)
     .map((s) => priceSpanAcrossSizes(s.id)?.min)
     .filter((n): n is number => typeof n === "number");
   return mins.length ? `od ${Math.min(...mins)} zł` : "wycena indywidualna";
 }
 
-export function ServiceIndex({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
+export async function ServiceIndex({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
   const Heading = headingLevel;
+  const pages = await getServicePages();
   return (
     <ul className="border-t border-white/15">
-      {SERVICE_PAGES.map((page) => {
+      {pages.map((page) => {
         const Icon = CATEGORY_ICON[PAGE_CATEGORY[page.slug] ?? "zestawy"];
         return (
           <li key={page.slug} className="border-b border-white/15">

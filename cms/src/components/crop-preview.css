@@ -73,3 +73,80 @@
   font-weight: 600;
   color: var(--theme-text);
 }
+
+.cp-pick {
+  margin: 0 0 calc(var(--base) * 1);
+  max-width: 480px;
+}
+
+.cp-pick-area {
+  position: relative;
+  display: block;
+  cursor: crosshair;
+  touch-action: manipulation;
+  outline: 1px solid var(--theme-elevation-200);
+}
+
+.cp-pick-area:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: 2px;
+}
+
+.cp-pick-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cp-pick-mark {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: rgb(220 20 60 / 0.55);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.7),
+    0 0 0 6px rgb(255 255 255 / 0.25);
+  pointer-events: none;
+}
+
+.cp-help {
+  margin: 6px 0 calc(var(--base) * 0.5);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--theme-elevation-500);
+}
+
+.cp-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--base) * 0.5);
+}
+
+.cp-number {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cp-number label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--theme-text);
+}
+
+.cp-number input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--theme-text);
+  background: var(--theme-input-bg, var(--theme-elevation-0));
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s, 3px);
+}

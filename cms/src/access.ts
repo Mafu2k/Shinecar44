@@ -1,6 +1,8 @@
 import type { Access, AccessArgs } from "payload";
 
-export type Role = "wlasciciel" | "redaktor" | "strona";
+export type Role = "wlasciciel" | "redaktor" | "strona" | "podglad";
+
+export const API_KEY_ROLES: readonly Role[] = ["strona", "podglad"];
 
 type MaybeUser = { rola?: Role | null } | null | undefined;
 
@@ -16,6 +18,11 @@ export const isEditor: Access = ({ req: { user } }) => {
 };
 
 export const isSiteReader: Access = ({ req: { user } }) => roleOf(user) === "strona";
+
+export function hasApiKeyRole(user: MaybeUser): boolean {
+  const role = roleOf(user);
+  return role !== undefined && API_KEY_ROLES.includes(role);
+}
 
 export const canReadContent: Access = ({ req: { user } }) => Boolean(user);
 

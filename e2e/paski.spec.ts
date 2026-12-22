@@ -44,9 +44,13 @@ async function reloadUntil(page: Page, path: string, check: () => Promise<void>)
 
 test("pierwszy pasek po wdrożeniu bez pasków pojawia się po odświeżeniu z panelu", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator("#paski")).toHaveCount(0);
+  const cleared = await page.request.post(`${CMS_FIXTURE_URL}/__fixture/paski`, { data: "[]" });
+  expect(cleared.ok()).toBe(true);
+  await revalidateBars(page);
+  await reloadUntil(page, "/", async () => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 1_000 });
+    await expect(page.locator("#paski")).toHaveCount(0, { timeout: 1_000 });
+  });
   expect(await headerTop(page)).toBe(0);
 
   const published = await page.request.post(`${CMS_FIXTURE_URL}/__fixture/paski`, { data: "" });
@@ -102,6 +106,25 @@ test("nagłówek zaczyna się 40 px niżej, bez przesunięcia układu", async ({
     expect(await region(page).evaluate((el) => el.getBoundingClientRect().height)).toBe(40);
     expect(await layoutShift(page)).toBe(0);
   }
+});
+
+test("odliczanie ma zarezerwowane miejsce, więc pojawienie się czasu nie przesuwa paska", async ({ page }) => {
+  await page.goto("/");
+  const content = region(page).locator('.bar[data-biezacy] .bar-group:not([aria-hidden="true"]) .bar-content');
+  await expect(content.locator(".bar-czas")).toHaveText(/\d/);
+  const widths = await content.evaluate((element) => {
+    const time = element.querySelector<HTMLElement>(".bar-czas")!;
+    const filled = element.getBoundingClientRect().width;
+    const text = time.textContent;
+    const longest: number[] = [];
+    for (const sample of ["", "1 dzień 23 h", "120 dni 23 h", "23 h 59 min", "5 min"]) {
+      time.textContent = sample;
+      longest.push(element.getBoundingClientRect().width);
+    }
+    time.textContent = text;
+    return { filled, samples: longest };
+  });
+  for (const width of widths.samples) expect(width).toBe(widths.filled);
 });
 
 test("pasek zaplanowany na później jest w HTML, ale nie zajmuje miejsca", async ({ page }) => {

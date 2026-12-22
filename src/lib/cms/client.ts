@@ -70,3 +70,18 @@ export async function cmsGet(path: string): Promise<unknown | null> {
   if (!base || !key) return null;
   return fetchJson(`${base}/api${path}`, { Authorization: `uzytkownicy API-Key ${key}` }, CMS_TIMEOUT_MS);
 }
+
+export function previewSecret(): string | null {
+  return process.env.PREVIEW_SECRET?.trim() || null;
+}
+
+export function cmsPreviewConfigured(): boolean {
+  return cmsBaseUrl() !== null && Boolean(process.env.CMS_PREVIEW_API_KEY?.trim()) && previewSecret() !== null;
+}
+
+export async function cmsPreviewGet(path: string): Promise<unknown | null> {
+  const base = cmsBaseUrl();
+  const key = process.env.CMS_PREVIEW_API_KEY?.trim();
+  if (!base || !key) return null;
+  return fetchJson(`${base}/api${path}`, { Authorization: `uzytkownicy API-Key ${key}` }, CMS_TIMEOUT_MS);
+}

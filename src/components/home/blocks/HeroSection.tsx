@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
-import { SITE } from "@/data/site";
+import { getCompanyData } from "@/lib/cms/company";
 import type { HeroBlock } from "@/lib/cms/home";
 import { IconPin } from "@/components/icons";
 import { BlockButton } from "@/components/home/BlockButton";
@@ -8,7 +8,8 @@ import { HOME_BACKGROUND_CLASS } from "@/components/home/tone";
 
 const BUTTON_CLASS = ["btn btn-red", "btn btn-ghost"];
 
-export function HeroSection({ block, priority }: { block: HeroBlock; priority: boolean }) {
+export async function HeroSection({ block, priority }: { block: HeroBlock; priority: boolean }) {
+  const { address } = await getCompanyData();
   const largest = block.image.sizes.at(-1);
   const lines = block.title.split("\n");
   const position = {
@@ -33,7 +34,7 @@ export function HeroSection({ block, priority }: { block: HeroBlock; priority: b
       <div aria-hidden="true" className="inspection-light" />
 
       <div className="mx-auto w-full max-w-7xl px-5 pt-32 pb-28 md:px-8 md:pb-16">
-        <h1 className="max-w-4xl">
+        <h1 className="wrap-long max-w-4xl">
           <span className="display block text-[3.1rem] sm:text-7xl lg:text-[6rem]">
             {lines.map((line, i) => (
               <Fragment key={i}>
@@ -51,7 +52,7 @@ export function HeroSection({ block, priority }: { block: HeroBlock; priority: b
           <div className="mt-8 flex flex-wrap gap-3">
             {block.buttons.map((link, i) => (
               <BlockButton
-                key={`${link.kind}-${link.href}`}
+                key={`${i}-${link.kind}`}
                 link={link}
                 className={BUTTON_CLASS[i] ?? "btn btn-ghost"}
                 fallbackLabel="Zobacz szczegóły"
@@ -61,7 +62,7 @@ export function HeroSection({ block, priority }: { block: HeroBlock; priority: b
           </div>
         ) : null}
         <p className="mt-8 flex items-center gap-2 text-sm text-fog">
-          <IconPin className="text-red-hot" /> {SITE.address.streetShort}, {SITE.address.city}
+          <IconPin className="text-red-hot" /> {address.streetShort}, {address.city}
         </p>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FALLBACK_COMPANY } from "@/content/company";
 import { SERVICE_IDS, isServiceId } from "@/data/services";
 import { buildSystemPrompt } from "@/lib/assistant/prompt";
 import { sanitizeRecommendation, toCards } from "@/lib/assistant/recommend";
@@ -8,7 +9,7 @@ import { STARTERS } from "@/lib/assistant/fallback";
 const userMsg = (text: string, id = "m") => ({ id, role: "user", parts: [{ type: "text", text }] });
 
 describe("buildSystemPrompt", () => {
-  const prompt = buildSystemPrompt();
+  const prompt = buildSystemPrompt(FALLBACK_COMPANY);
 
   it("lists every service from the catalog with its prices", () => {
     for (const id of SERVICE_IDS) expect(prompt).toContain(id);

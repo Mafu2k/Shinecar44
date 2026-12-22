@@ -100,6 +100,13 @@ export const IconPin = (p: IconProps) => (
   </Icon>
 );
 
+export const IconClock = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3.5 2" />
+  </Icon>
+);
+
 export const IconArrow = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 12h15" />

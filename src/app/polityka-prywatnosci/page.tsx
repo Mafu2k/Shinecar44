@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE } from "@/data/site";
+import { getCompanyData } from "@/lib/cms/company";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
@@ -22,7 +22,8 @@ const crumbs = [
   { name: "Polityka prywatności", path: "/polityka-prywatnosci" },
 ];
 
-export default function PolitykaPage() {
+export default async function PolitykaPage() {
+  const company = await getCompanyData();
   return (
     <>
       <PageHeader crumbs={crumbs} title="Polityka prywatności" />
@@ -31,8 +32,8 @@ export default function PolitykaPage() {
           <h2>Administrator danych</h2>
           <p>
             Administratorem danych osobowych jest <Todo>pełna nazwa firmy</Todo>, NIP <Todo>NIP</Todo>, z siedzibą:{" "}
-            <Todo>adres siedziby</Todo>. Kontakt w sprawie danych: <a href={SITE.emailHref}>{SITE.email}</a>, tel.{" "}
-            <a href={SITE.phoneHref}>{SITE.phone}</a>.
+            <Todo>adres siedziby</Todo>. Kontakt w sprawie danych: <a href={company.emailHref}>{company.email}</a>, tel.{" "}
+            <a href={company.phoneHref}>{company.phone}</a>.
           </p>
 
           <h2>Formularz kontaktowy</h2>
@@ -64,7 +65,7 @@ export default function PolitykaPage() {
           <p>
             Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia oraz
             sprzeciwu. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych. W sprawie danych napisz na{" "}
-            <a href={SITE.emailHref}>{SITE.email}</a>.
+            <a href={company.emailHref}>{company.email}</a>.
           </p>
         </article>
       </section>

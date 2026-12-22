@@ -10,22 +10,22 @@ import {
   type FieldAccess,
   type Where,
 } from "payload";
-import { isOwner, type Role } from "../access";
+import { API_KEY_ROLES, hasApiKeyRole, isOwner, type Role } from "../access";
 import { checkLoginRateLimit, clientIp } from "../security/login-rate-limit";
 import { validateStrongPassword } from "../security/password";
+import { newDocLabel } from "../fields/admin-labels";
 
 export const USERS_SLUG = "uzytkownicy";
 
 const ownerField: FieldAccess = ({ req: { user } }) => user?.rola === "wlasciciel";
 
 const selfOrOwner: Access = ({ req: { user }, id }) => {
-  if (!user) return false;
+  if (!user || user.rola === "podglad") return false;
   if (user.rola === "wlasciciel") return true;
   return id !== undefined && String(id) === String(user.id);
 };
 
-const updateSelfOrOwner: Access = (args) =>
-  args.req.user?.rola === "strona" ? false : selfOrOwner(args);
+const updateSelfOrOwner: Access = (args) => (hasApiKeyRole(args.req.user) ? false : selfOrOwner(args));
 
 function passwordError(message: string, req: Parameters<CollectionBeforeValidateHook>[0]["req"]) {
   return new ValidationError(
@@ -69,13 +69,15 @@ const firstUserIsOwner: CollectionBeforeChangeHook = async ({ data, operation, r
   return { ...data, rola: "wlasciciel" satisfies Role };
 };
 
-export const API_KEY_ROLE_MESSAGE = "Klucz API może mieć tylko konto strony.";
+export const API_KEY_ROLE_MESSAGE = "Klucz API może mieć tylko konto strony albo podglądu.";
+
+const isApiKeyRole = (role: unknown) => API_KEY_ROLES.some((allowed) => allowed === role);
 
 const apiKeyOnlyForSite: CollectionBeforeChangeHook = ({ data, originalDoc, req }) => {
   const role: unknown = data?.rola ?? originalDoc?.rola;
-  if (role === "strona") return data;
-  const leavingSiteRole = originalDoc?.rola === "strona";
-  if (data?.enableAPIKey === true && !leavingSiteRole) {
+  if (isApiKeyRole(role)) return data;
+  const leavingApiKeyRole = isApiKeyRole(originalDoc?.rola);
+  if (data?.enableAPIKey === true && !leavingApiKeyRole) {
     throw new ValidationError(
       { collection: USERS_SLUG, errors: [{ message: API_KEY_ROLE_MESSAGE, path: "enableAPIKey" }] },
       req.t,
@@ -144,7 +146,7 @@ function searchesByApiKey(where: unknown): boolean {
 const guardAuthOperations: CollectionBeforeOperationHook = async ({ args, operation, req }) => {
   if (operation === "read" && searchesByApiKey((args as { where?: unknown }).where)) {
     const { where } = args as { where: Where };
-    return { ...args, where: { and: [where, { rola: { equals: "strona" satisfies Role } }] } };
+    return { ...args, where: { and: [where, { rola: { in: [...API_KEY_ROLES] } }] } };
   }
   await guardBulkOwnerRemoval(operation, args as Parameters<typeof guardBulkOwnerRemoval>[1], req);
   if (operation === "login") {
@@ -169,6 +171,7 @@ export const Users: CollectionConfig = {
   typescript: { interface: "User" },
   admin: {
     useAsTitle: "email",
+    components: { edit: { beforeDocumentControls: newDocLabel("Nowy użytkownik") } },
     defaultColumns: ["email", "imie", "rola"],
   },
   auth: {
@@ -182,7 +185,7 @@ export const Users: CollectionConfig = {
     },
   },
   access: {
-    admin: ({ req: { user } }) => Boolean(user) && user?.rola !== "strona",
+    admin: ({ req: { user } }) => Boolean(user) && !hasApiKeyRole(user),
     read: selfOrOwner,
     create: isOwner,
     update: updateSelfOrOwner,
@@ -214,11 +217,12 @@ export const Users: CollectionConfig = {
         { label: "Właściciel", value: "wlasciciel" },
         { label: "Redaktor", value: "redaktor" },
         { label: "Strona (tylko odczyt kluczem API)", value: "strona" },
+        { label: "Podgląd (odczyt szkiców kluczem API)", value: "podglad" },
       ],
       access: { update: ownerField },
       admin: {
         description:
-          "Właściciel zarządza kontami. Redaktor zmienia treści. Konto strony służy tylko stronie internetowej do odczytu.",
+          "Właściciel zarządza kontami. Redaktor zmienia treści. Konto strony służy stronie do odczytu opublikowanych treści, a konto podglądu do pokazywania szkiców w podglądzie na żywo.",
       },
     },
   ],

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { SITE } from "@/data/site";
+import { getCompanyData } from "@/lib/cms/company";
+import { CompanyDataProvider } from "@/components/company/CompanyDataProvider";
 import { AnnouncementBars } from "@/components/bars/AnnouncementBars";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -11,6 +13,7 @@ import { CookieConsentBanner } from "@/components/analytics/CookieConsent";
 import { ClickTracker } from "@/components/analytics/ClickTracker";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { JsonLd } from "@/components/JsonLd";
+import { PreviewBar } from "@/components/preview/PreviewBar";
 import { localBusinessJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import "./globals.css";
 
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: "SHINE CAR 44: auto detailing Knurów, korekta lakieru, ceramika, pranie tapicerki",
-    template: "%s | SHINE CAR 44 Knurów",
+    template: `%s${SITE.titleSuffix}`,
   },
   description:
     "Studio auto detailingu w Knurowie. Korekta lakieru, powłoki ceramiczne, pranie tapicerki, mycie detailingowe i folie PPF. Sprawdź ceny w kalkulatorze.",
@@ -51,7 +54,8 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const company = await getCompanyData();
   return (
     <html lang="pl" className={archivo.variable}>
       <head>{analyticsEnabled ? <AnalyticsHead /> : null}</head>
@@ -63,16 +67,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Przejdź do treści
         </a>
-        <AnnouncementBars />
-        <Header />
-        <main id="tresc">{children}</main>
-        <Footer />
-        <MobileCtaBar />
-        <AssistantLauncher />
-        <LegacyHashRedirect />
-        <ClickTracker />
-        <CookieConsentBanner />
-        <JsonLd data={localBusinessJsonLd()} />
+        <CompanyDataProvider value={company}>
+          <AnnouncementBars />
+          <Header />
+          <main id="tresc">{children}</main>
+          <Footer />
+          <MobileCtaBar />
+          <AssistantLauncher />
+          <LegacyHashRedirect />
+          <ClickTracker />
+          <CookieConsentBanner />
+        </CompanyDataProvider>
+        <PreviewBar />
+        <JsonLd data={localBusinessJsonLd(company)} />
         <JsonLd data={websiteJsonLd()} />
       </body>
     </html>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { SITE } from "@/data/site";
+import { getCompanyData } from "@/lib/cms/company";
 import { getActiveOffers } from "@/lib/cms/offers";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
@@ -28,6 +28,7 @@ async function ActiveOffers() {
   await connection();
   const now = new Date();
   const offers = await getActiveOffers(now);
+  const { phoneHref } = await getCompanyData();
 
   if (offers.length === 0) {
     return (
@@ -37,7 +38,7 @@ async function ActiveOffers() {
           <Link href="/kalkulator" className="btn btn-red">
             Otwórz cennik <IconArrow />
           </Link>
-          <a href={SITE.phoneHref} data-place="oferty-pusto" className="btn btn-ghost">
+          <a href={phoneHref} data-place="oferty-pusto" className="btn btn-ghost">
             <IconPhone /> Zadzwoń
           </a>
         </div>

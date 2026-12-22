@@ -12,6 +12,8 @@ export const OFFERS_TAG = "oferty";
 
 export const OFFERS_QUERY = "/oferty?where[_status][equals]=published&sort=_order&depth=1&limit=100";
 
+export const OFFERS_DRAFT_QUERY = "/oferty?sort=_order&depth=1&limit=100&draft=true";
+
 export const FALLBACK_OFFERS: Offer[] = [
   {
     id: "zapas-voucher",
@@ -21,7 +23,7 @@ export const FALLBACK_OFFERS: Offer[] = [
     bodyHtml: "",
     image: {
       url: VOUCHER.cover.src,
-      alt: "Okładka vouchera podarunkowego SHINE CAR 44",
+      alt: VOUCHER.cover.offerAlt,
       width: VOUCHER.cover.width,
       height: VOUCHER.cover.height,
       focalX: 50,
@@ -63,6 +65,7 @@ export async function getOffersCached(): Promise<CmsResult<Offer[]>> {
   cacheTag(OFFERS_TAG);
   const result = await readWithSnapshot({
     panel: fetchOffers,
+    draftPath: OFFERS_DRAFT_QUERY,
     key: "oferty",
     parse: parseOffersList,
     fallback: FALLBACK_OFFERS,
@@ -73,6 +76,10 @@ export async function getOffersCached(): Promise<CmsResult<Offer[]>> {
 
 export async function getOffers(): Promise<Offer[]> {
   return (await getOffersCached()).data;
+}
+
+export function isOfferViewable(offer: Pick<Offer, "startsAt" | "endsAt">, now: Date, preview: boolean): boolean {
+  return preview || isWithinWindow(offer.startsAt, offer.endsAt, now);
 }
 
 export async function getActiveOffers(now: Date): Promise<Offer[]> {

@@ -69,6 +69,18 @@ describe("POST /api/odswiez", () => {
     ]);
   });
 
+  it("przyjmuje tagi stron i danych firmy, pomija nieznane", async () => {
+    const res = await POST(signed('{"tags":["dane-firmy","o-nas","voucher","sklep","podstrony-uslug","nieznany"]}'));
+    expect(res.status).toBe(200);
+    expect(revalidateTag.mock.calls.map(([tag]) => tag)).toEqual([
+      "dane-firmy",
+      "o-nas",
+      "voucher",
+      "sklep",
+      "podstrony-uslug",
+    ]);
+  });
+
   it("zły podpis, stary timestamp, brak nagłówków albo brak sekretu: 401 bez szczegółów", async () => {
     const cases = [
       request(BODY, { "x-shine-timestamp": String(now()), "x-shine-signature": SIG }),

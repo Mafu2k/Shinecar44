@@ -1,12 +1,12 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { HOME } from "@/content/home";
-import { SITE } from "@/data/site";
+import { COMPANY_PHONE_HREF } from "@/content/company";
 import { CMS_CACHE_LIFE, CMS_FAILURE_CACHE_LIFE, cmsCacheLife, type CmsResult } from "@/lib/cms/cache";
 import { cmsConfigured, cmsGet } from "@/lib/cms/client";
 import { toCmsLink, type CmsLink } from "@/lib/cms/link";
 import type { Project } from "@/lib/cms/projects";
-import { optionalText, toCmsImage, type CmsImage } from "@/lib/cms/schemas";
+import { optionalText, readSeo, toCmsImage, type CmsImage, type PageSeo } from "@/lib/cms/schemas";
 import { readWithSnapshot } from "@/lib/cms/snapshot";
 
 export type { CmsImage } from "@/lib/cms/schemas";
@@ -14,6 +14,8 @@ export type { CmsImage } from "@/lib/cms/schemas";
 export const HOME_TAG = "strona-glowna";
 
 export const HOME_QUERY = "/globals/strona-glowna?depth=1";
+
+export const HOME_DRAFT_QUERY = "/globals/strona-glowna?depth=1&draft=true";
 
 export type HomeBackground = "ciemne" | "sciana" | "czarne" | "czerwone";
 
@@ -96,7 +98,7 @@ function localImage(image: { src: string; width: number; height: number; alt: st
 
 function defaultButton(button: (typeof HOME.hero.buttons)[number]): CmsLink {
   return button.kind === "telefon"
-    ? { kind: "telefon", href: SITE.phoneHref, label: button.label }
+    ? { kind: "telefon", href: COMPANY_PHONE_HREF, label: button.label }
     : { kind: "podstrona", href: button.path, label: button.label };
 }
 
@@ -395,38 +397,56 @@ export function parseHomeLayout(json: unknown): HomeBlock[] {
   return (parsed.data.bloki ?? []).map(toHomeBlock).filter((block): block is HomeBlock => block !== null);
 }
 
-function parseHomeDocument(json: unknown): HomeBlock[] | null {
+export type HomeDocument = { blocks: HomeBlock[]; seo?: PageSeo };
+
+const DEFAULT_HOME_DOCUMENT: HomeDocument = { blocks: DEFAULT_HOME_LAYOUT };
+
+function parseHomeDocument(json: unknown): HomeDocument | null {
   if (json === null || typeof json !== "object" || Array.isArray(json)) return null;
-  return parseHomeLayout(json);
+  return { blocks: parseHomeLayout(json), ...readSeo((json as { seo?: unknown }).seo) };
+}
+
+async function fetchHomeDocument(): Promise<HomeDocument> {
+  if (!cmsConfigured()) return DEFAULT_HOME_DOCUMENT;
+  const document = parseHomeDocument(await cmsGet(HOME_QUERY));
+  if (document === null) throw new Error("Panel nie zwrócił układu strony głównej.");
+  return document;
 }
 
 export async function fetchHomeLayout(): Promise<HomeBlock[]> {
-  if (!cmsConfigured()) return DEFAULT_HOME_LAYOUT;
-  const blocks = parseHomeDocument(await cmsGet(HOME_QUERY));
-  if (blocks === null) throw new Error("Panel nie zwrócił układu strony głównej.");
-  return blocks;
+  return (await fetchHomeDocument()).blocks;
 }
 
 export const HOME_CACHE_LIFE = CMS_CACHE_LIFE;
 
 export const HOME_FAILURE_CACHE_LIFE = CMS_FAILURE_CACHE_LIFE;
 
-export async function getHomeLayoutCached(): Promise<CmsResult<HomeBlock[]>> {
+export async function getHomeDocumentCached(): Promise<CmsResult<HomeDocument>> {
   "use cache";
   cacheTag(HOME_TAG);
   const result = await readWithSnapshot({
-    panel: fetchHomeLayout,
+    panel: fetchHomeDocument,
+    draftPath: HOME_DRAFT_QUERY,
     key: "strona-glowna",
     parse: parseHomeDocument,
-    fallback: DEFAULT_HOME_LAYOUT,
+    fallback: DEFAULT_HOME_DOCUMENT,
   });
   cacheLife(cmsCacheLife(result.source));
   return result;
 }
 
+export async function getHomeLayoutCached(): Promise<CmsResult<HomeBlock[]>> {
+  const { data, source } = await getHomeDocumentCached();
+  return { data: data.blocks, source };
+}
+
 export async function getHomeLayout(): Promise<HomeBlock[]> {
   const { data } = await getHomeLayoutCached();
   return data.length > 0 ? data : DEFAULT_HOME_LAYOUT;
+}
+
+export async function getHomeSeo(): Promise<PageSeo | undefined> {
+  return (await getHomeDocumentCached()).data.seo;
 }
 
 export function pickHomeProjects(projects: readonly Project[], count: number): Project[] {

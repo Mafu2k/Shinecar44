@@ -1,4 +1,4 @@
-import type { Field, TextFieldSingleValidation } from "payload";
+import { ValidationError, type Field, type FieldHook, type TextFieldSingleValidation } from "payload";
 
 export const LINK_ERROR =
   "Adres musi zaczynać się od https:// albo tel:, albo być ścieżką na tej stronie (zaczynać się od /).";
@@ -21,6 +21,14 @@ const validateUrl: TextFieldSingleValidation = (value, { siblingData }) => {
   if (kind !== "link") return true;
   if (!value) return "Wpisz adres, do którego ma prowadzić przycisk.";
   return isSafeUrl(value) || LINK_ERROR;
+};
+
+const rejectUnsafeUrlInDrafts: FieldHook = ({ value, siblingData, path }) => {
+  const kind = (siblingData as { rodzaj?: string } | undefined)?.rodzaj;
+  if (kind === "link" && typeof value === "string" && value !== "" && !isSafeUrl(value)) {
+    throw new ValidationError({ errors: [{ path: path.join("."), message: LINK_ERROR }] });
+  }
+  return value;
 };
 
 export function ctaField(name: string, label: string): Field {
@@ -57,6 +65,7 @@ export function ctaField(name: string, label: string): Field {
         type: "text",
         label: "Adres przycisku",
         validate: validateUrl,
+        hooks: { beforeValidate: [rejectUnsafeUrlInDrafts] },
         admin: {
           description: "Pełny adres zaczynający się od https:// albo ścieżka na stronie, np. /uslugi.",
           condition: (_, sibling) => sibling?.rodzaj === "link",

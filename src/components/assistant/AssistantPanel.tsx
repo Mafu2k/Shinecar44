@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { SITE } from "@/data/site";
+import { useCompanyData } from "@/components/company/CompanyDataProvider";
 import { track } from "@/lib/analytics";
 import { STARTERS, type Starter } from "@/lib/assistant/fallback";
 import { ASSISTANT_TOOL, MAX_USER_CHARS } from "@/lib/assistant/model";
@@ -19,6 +19,7 @@ type ToolPart = { type: string; state?: string; output?: { cards?: Recommendatio
 const transport = new DefaultChatTransport({ api: "/api/asystent" });
 
 export default function AssistantPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const company = useCompanyData();
   const [local, setLocal] = useState<LocalTurn[]>([]);
   const pendingStarter = useRef<Starter | null>(null);
   const { messages, sendMessage, status, error } = useChat({
@@ -154,8 +155,8 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
         {offline ? (
           <div className="border border-white/15 px-4 py-3 text-sm">
             <p>Asystent jest chwilowo niedostępny. Wybierz temat poniżej albo zadzwoń.</p>
-            <a href={SITE.phoneHref} className="mt-2 inline-flex items-center gap-2 font-semibold text-red-hot">
-              <IconPhone /> {SITE.phone}
+            <a href={company.phoneHref} className="mt-2 inline-flex items-center gap-2 font-semibold text-red-hot">
+              <IconPhone /> {company.phone}
             </a>
           </div>
         ) : null}

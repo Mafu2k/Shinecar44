@@ -1,7 +1,17 @@
 export type Header = { key: string; value: string };
 
-export function securityHeaders(panelUrl: string): Header[] {
+function originOf(url: string | undefined): string | null {
+  try {
+    const parsed = new URL(url ?? "");
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export function securityHeaders(panelUrl: string, siteUrl?: string): Header[] {
   const origin = new URL(panelUrl).origin;
+  const site = originOf(siteUrl);
   const dev = process.env.NODE_ENV !== "production";
 
   const csp = [
@@ -12,6 +22,7 @@ export function securityHeaders(panelUrl: string): Header[] {
     "font-src 'self' data:",
     `connect-src 'self' ${origin}${dev ? " ws: wss:" : ""}`,
     `form-action 'self' ${origin}`,
+    `frame-src 'self'${site ? ` ${site}` : ""}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",

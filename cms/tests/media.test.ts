@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 import type { Payload } from "payload";
 import { beforeAll, describe, expect, it } from "vitest";
-import { TOO_LARGE_MESSAGE } from "../src/collections/Media";
+import { MEDIA_NOTIFY_TAGS, TOO_LARGE_MESSAGE } from "../src/collections/Media";
 import { sniffImage } from "../src/security/image-sniff";
 import type { User } from "../src/payload-types";
 import { getTestPayload } from "./helpers";
@@ -30,6 +30,24 @@ describe("sniffImage", () => {
     expect(await sniffImage(fixture("tekst.jpg"))).toBeNull();
   });
 });
+
+type FieldLike = {
+  type?: string;
+  relationTo?: string | string[];
+  fields?: FieldLike[];
+  tabs?: FieldLike[];
+  blocks?: FieldLike[];
+};
+
+function linksMedia(fields: FieldLike[] = []): boolean {
+  return fields.some((field) => {
+    if (field.type === "upload" || field.type === "relationship") {
+      const targets = Array.isArray(field.relationTo) ? field.relationTo : [field.relationTo];
+      if (targets.includes("media")) return true;
+    }
+    return linksMedia(field.fields) || linksMedia(field.tabs) || linksMedia(field.blocks);
+  });
+}
 
 describe("kolekcja media", () => {
   let payload: Payload;
@@ -86,6 +104,15 @@ describe("kolekcja media", () => {
     ]);
     expect(cfg.upload.imageSizes?.every((s) => s.withoutEnlargement === true)).toBe(true);
     expect(payload.config.upload.limits?.fileSize).toBe(4_000_000);
+  });
+
+  it("zmiana zdjęcia odświeża każdą treść, która może je pokazać", () => {
+    const content = [...payload.config.collections, ...payload.config.globals].filter(
+      (entity) => !entity.slug.startsWith("payload-") && entity.slug !== "media",
+    );
+    const usingMedia = content.filter((entity) => linksMedia(entity.fields as FieldLike[])).map((entity) => entity.slug);
+    expect(usingMedia).toEqual(expect.arrayContaining(["oferty", "realizacje", "strona-glowna", "podstrony-uslug", "sklep"]));
+    expect(MEDIA_NOTIFY_TAGS).toEqual(expect.arrayContaining(usingMedia));
   });
 
   it("zdjęcie z telefonu: rozmiary WebP bez GPS, oryginał też bez GPS", async () => {

@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 import { backgroundField } from "../src/fields/background";
 import {
   ADDRESS_ERROR,
-  PHONE_ERROR,
   isSafeBarAddress,
-  isSafePhone,
   linkField,
   sanitizeLinkValue,
 } from "../src/fields/link";
@@ -44,7 +42,8 @@ describe("linkField", () => {
   it("walidacja pól zależy od rodzaju", () => {
     const field = linkField({ label: "Link" }) as GroupField;
     const url = sub(field, "url").validate!;
-    expect(url("", { siblingData: { rodzaj: "telefon" } } as never)).toMatch(/Wpisz/);
+    expect(url("", { siblingData: { rodzaj: "telefon" } } as never)).toBe(true);
+    expect(url("", { siblingData: { rodzaj: "adres" } } as never)).toMatch(/Wpisz/);
     expect(url("", { siblingData: { rodzaj: "brak" } } as never)).toBe(true);
     const path = sub(field, "sciezka").validate!;
     expect(path(undefined, { siblingData: { rodzaj: "podstrona" } } as never)).toMatch(/Wybierz/);
@@ -71,9 +70,22 @@ describe("sanitizeLinkValue", () => {
   it("odrzuca niebezpieczny adres i numer", () => {
     expect(() => sanitizeLinkValue({ rodzaj: "adres", url: "javascript:alert(1)" })).toThrow();
     expect(() => sanitizeLinkValue({ rodzaj: "adres", url: "//evil.example" })).toThrow();
-    expect(() => sanitizeLinkValue({ rodzaj: "telefon", url: "abc" })).toThrow();
     expect(sanitizeLinkValue({ rodzaj: "adres", url: "https://example.com" }).url).toBe("https://example.com");
-    expect(sanitizeLinkValue({ rodzaj: "telefon", url: "+48 537 897 951" }).url).toBe("+48 537 897 951");
+  });
+
+  it("telefon nie ma własnego numeru: zapisuje się bez niego, a stary jest czyszczony", () => {
+    expect(sanitizeLinkValue({ rodzaj: "telefon" })).toMatchObject({ rodzaj: "telefon", url: null });
+    expect(sanitizeLinkValue({ rodzaj: "telefon", url: "abc" }).url).toBeNull();
+  });
+
+  it("pole adresu widać tylko dla „Inny adres”, a redaktor wie, skąd numer", () => {
+    const field = linkField({ label: "Link" }) as GroupField;
+    const condition = (sub(field, "url") as unknown as { admin: { condition: (data: unknown, sibling: unknown) => boolean } })
+      .admin.condition;
+    expect(condition({}, { rodzaj: "telefon" })).toBe(false);
+    expect(condition({}, { rodzaj: "adres" })).toBe(true);
+    const kind = sub(field, "rodzaj") as unknown as { admin: { description: string } };
+    expect(kind.admin.description).toContain("Numer weźmiemy z Danych firmy");
   });
 
   it("zachowuje etykietę", () => {
@@ -81,11 +93,8 @@ describe("sanitizeLinkValue", () => {
   });
 
   it("eksportuje komunikaty i reguły", () => {
-    expect(isSafePhone("+48 537 897 951")).toBe(true);
-    expect(isSafePhone("12")).toBe(false);
     expect(isSafeBarAddress("/voucher")).toBe(true);
     expect(isSafeBarAddress("http://x.pl")).toBe(false);
-    expect(PHONE_ERROR).toMatch(/telefonu/);
     expect(ADDRESS_ERROR).toMatch(/https/);
   });
 });

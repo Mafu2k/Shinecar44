@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from "react";
 import { BAR_BOOT_STYLE_ID, BAR_REGION_ID, BAR_TIME_CLASS } from "@/components/bars/boot-script";
+import { useCompanyData } from "@/components/company/CompanyDataProvider";
+import { companyHref } from "@/content/company";
 import { browserStorage, pruneDismissed, readDismissedKeys, rememberDismissed } from "@/components/bars/dismissed";
 import { barDwellMs, dismissKey, formatCountdown, matchesPath, type Bar, type BarIcon } from "@/lib/cms/bar-view";
 import { isWithinWindow } from "@/lib/cms/schedule";
@@ -134,7 +136,8 @@ const fadeFromLeft = "bg-[linear-gradient(270deg,transparent,var(--bar-bg)_10px)
 
 type Control = "pauza" | "poprzedni" | "nastepny" | "zamknij";
 
-function BarLink({ href, copy }: { href: string; copy: boolean }) {
+function BarLink({ href: target, copy }: { href: string; copy: boolean }) {
+  const href = companyHref(target, useCompanyData().phoneHref);
   const label = href.startsWith("tel:") ? "Zadzwoń" : "Sprawdź";
   const arrow = (
     <Svg className="bar-arrow">

@@ -1,4 +1,5 @@
 import { SITE } from "@/data/site";
+import type { CompanyData } from "@/content/company";
 import { servicesOnPage, type ServicePage } from "@/content/service-pages";
 import { priceSpanAcrossSizes } from "@/lib/pricing";
 import type { Offer } from "@/lib/cms/offers";
@@ -7,7 +8,8 @@ const BUSINESS_ID = `${SITE.url}/#firma`;
 
 const absolute = (path: string) => `${SITE.url}${path}`;
 
-export function localBusinessJsonLd(): object {
+export function localBusinessJsonLd(company: CompanyData): object {
+  const sameAs = Object.values(company.social);
   return {
     "@context": "https://schema.org",
     "@type": "AutoWash",
@@ -18,15 +20,15 @@ export function localBusinessJsonLd(): object {
     url: `${SITE.url}/`,
     image: absolute(SITE.ogImage),
     logo: absolute("/zdjecia/logo.png"),
-    telephone: "+48537897951",
-    email: SITE.email,
+    telephone: company.phoneHref.replace(/^tel:/, ""),
+    email: company.email,
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
-      streetAddress: SITE.address.street,
-      addressLocality: SITE.address.city,
-      postalCode: SITE.address.postalCode,
-      addressCountry: SITE.address.country,
+      streetAddress: company.address.street,
+      addressLocality: company.address.city,
+      postalCode: company.address.postalCode,
+      addressCountry: "PL",
     },
     geo: { "@type": "GeoCoordinates", latitude: SITE.geo.lat, longitude: SITE.geo.lng },
     hasMap: SITE.googleMapsUrl,
@@ -34,7 +36,17 @@ export function localBusinessJsonLd(): object {
       "@type": "City",
       name,
     })),
-    sameAs: [SITE.social.facebook, SITE.social.instagram, SITE.social.tiktok],
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(company.hours.length
+      ? {
+          openingHoursSpecification: company.hours.map(({ dayOfWeek, from, to }) => ({
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek,
+            opens: from,
+            closes: to,
+          })),
+        }
+      : {}),
   };
 }
 

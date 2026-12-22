@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { companyHref } from "@/content/company";
+import { getCompanyData } from "@/lib/cms/company";
 import type { CmsLink } from "@/lib/cms/link";
 import type { Tile, TilesBlock, TilesLayout } from "@/lib/cms/home";
 import { mosaicSpans } from "@/lib/mosaic";
@@ -73,7 +75,13 @@ function TileView({ tile, titleId, heading: Heading, sizes, priority, link }: Ti
   );
 }
 
+async function PhoneTile({ link, ...props }: TileProps & { link: CmsLink }) {
+  const { phoneHref } = await getCompanyData();
+  return <TileView {...props} link={{ ...link, href: companyHref(link.href, phoneHref) }} />;
+}
+
 function TileItem(props: TileProps) {
+  if (props.tile.link?.kind === "telefon") return <PhoneTile {...props} link={props.tile.link} />;
   return <ActiveLink link={props.tile.link} render={(link) => <TileView {...props} link={link} />} />;
 }
 

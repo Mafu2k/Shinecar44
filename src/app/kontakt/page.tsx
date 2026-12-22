@@ -1,18 +1,23 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SITE } from "@/data/site";
+import { formatHours, getCompanyData } from "@/lib/cms/company";
+import { getVoucherPage } from "@/lib/cms/pages";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconTiktok } from "@/components/icons";
+import { IconClock, IconFacebook, IconInstagram, IconMail, IconPhone, IconPin, IconTiktok } from "@/components/icons";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Kontakt i dojazd: detailing Knurów",
-  description: `Umów detailing w Knurowie: ${SITE.address.street}. Zadzwoń ${SITE.phone}, napisz lub wyślij wycenę z kalkulatora.`,
-  path: "/kontakt",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { address, phone } = await getCompanyData();
+  return pageMetadata({
+    title: "Kontakt i dojazd: detailing Knurów",
+    description: `Umów detailing w Knurowie: ${address.street}. Zadzwoń ${phone}, napisz lub wyślij wycenę z kalkulatora.`,
+    path: "/kontakt",
+  });
+}
 
 const crumbs = [
   { name: "Start", path: "/" },
@@ -21,10 +26,19 @@ const crumbs = [
 
 async function ContactFormForRequest({ searchParams }: { searchParams: Promise<unknown> }) {
   await searchParams;
-  return <ContactForm />;
+  const { message } = await getVoucherPage();
+  return <ContactForm voucherMessage={message} />;
 }
 
-export default function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
+const SOCIAL = [
+  { key: "facebook", label: "Facebook", Icon: IconFacebook },
+  { key: "instagram", label: "Instagram", Icon: IconInstagram },
+  { key: "tiktok", label: "TikTok", Icon: IconTiktok },
+] as const;
+
+export default async function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
+  const company = await getCompanyData();
+  const hours = formatHours(company.hours);
   return (
     <>
       <PageHeader
@@ -32,8 +46,8 @@ export default function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
         title="Kontakt i dojazd"
         lead="Najszybciej umówisz się telefonicznie. Możesz też zostawić wiadomość, oddzwonimy."
       >
-        <a href={SITE.phoneHref} data-place="kontakt-naglowek" className="btn btn-red">
-          <IconPhone /> {SITE.phone}
+        <a href={company.phoneHref} data-place="kontakt-naglowek" className="btn btn-red">
+          <IconPhone /> {company.phone}
         </a>
       </PageHeader>
 
@@ -55,31 +69,40 @@ export default function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
                 <li className="flex gap-3">
                   <IconPin className="mt-1 shrink-0 text-red-hot" />
                   <span>
-                    {SITE.address.street}
+                    {company.address.street}
                     <br />
-                    {SITE.address.postalCode} {SITE.address.city}
+                    {company.address.postalCode} {company.address.city}
                   </span>
                 </li>
                 <li>
-                  <a href={SITE.phoneHref} data-place="kontakt" className="flex items-center gap-3 hover:text-red-hot">
-                    <IconPhone className="shrink-0 text-red-hot" /> {SITE.phone}
+                  <a href={company.phoneHref} data-place="kontakt" className="flex items-center gap-3 hover:text-red-hot">
+                    <IconPhone className="shrink-0 text-red-hot" /> {company.phone}
                   </a>
                 </li>
                 <li>
-                  <a href={SITE.emailHref} className="flex items-center gap-3 break-all hover:text-red-hot">
-                    <IconMail className="shrink-0 text-red-hot" /> {SITE.email}
+                  <a href={company.emailHref} className="flex items-center gap-3 break-all hover:text-red-hot">
+                    <IconMail className="shrink-0 text-red-hot" /> {company.email}
                   </a>
                 </li>
+                {hours.length ? (
+                  <li className="flex gap-3">
+                    <IconClock className="mt-1 shrink-0 text-red-hot" />
+                    <div>
+                      <p className="font-semibold">Godziny otwarcia</p>
+                      <ul className="tabular">
+                        {hours.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ) : null}
               </ul>
               <ul className="mt-6 flex gap-2" aria-label="Media społecznościowe">
-                {[
-                  { href: SITE.social.facebook, label: "Facebook", Icon: IconFacebook },
-                  { href: SITE.social.instagram, label: "Instagram", Icon: IconInstagram },
-                  { href: SITE.social.tiktok, label: "TikTok", Icon: IconTiktok },
-                ].map(({ href, label, Icon }) => (
-                  <li key={label}>
+                {SOCIAL.filter(({ key }) => company.social[key]).map(({ key, label, Icon }) => (
+                  <li key={key}>
                     <a
-                      href={href}
+                      href={company.social[key]}
                       target="_blank"
                       rel="noopener"
                       aria-label={label}
@@ -94,8 +117,8 @@ export default function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
 
             <div>
               <iframe
-                src={SITE.mapEmbedUrl}
-                title={`Mapa dojazdu do ${SITE.name}, ${SITE.address.street}, ${SITE.address.city}`}
+                src={company.mapEmbedUrl}
+                title={`Mapa dojazdu do ${SITE.name}, ${company.address.street}, ${company.address.city}`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="aspect-[4/3] w-full border-0 grayscale-[0.4]"

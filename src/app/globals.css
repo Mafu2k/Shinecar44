@@ -108,6 +108,17 @@
     line-height: 1.08;
   }
 
+  .wrap-long {
+    overflow-wrap: anywhere;
+  }
+
+  @supports (hyphenate-limit-chars: 12) {
+    .wrap-long {
+      hyphens: auto;
+      hyphenate-limit-chars: 12;
+    }
+  }
+
   .tabular {
     font-variant-numeric: tabular-nums;
   }

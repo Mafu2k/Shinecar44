@@ -1,4 +1,12 @@
 export const ABOUT = {
+  title: "Z pasji, nie z przypadku",
+  headerImage: { src: "/zdjecia/polerki-hero.webp", width: 2400, height: 1309 },
+  image: {
+    src: "/zdjecia/defender.webp",
+    width: 2000,
+    height: 1500,
+    alt: "Czarny Land Rover Defender w studiu SHINE CAR 44",
+  },
   heading: "Pasja i profesjonalizm w każdym detalu",
   paragraphs: [
     "Zaczynaliśmy jak większość ludzi, od zwykłej pracy na etacie. Przez lata detailing był naszą pasją po godzinach: najpierw własne auta, potem samochody rodziny i znajomych. W pewnym momencie stwierdziliśmy, że szkoda odkładać marzenia na później, i postawiliśmy wszystko na jedną kartę, zakładając własną firmę.",

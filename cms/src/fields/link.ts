@@ -4,7 +4,6 @@ import { OFFERS_SLUG } from "../collections/Offers";
 import { isSafeUrl } from "./cta";
 import { STATIC_ROUTES } from "../../../src/data/site";
 
-export const PHONE_ERROR = "Numer telefonu może zawierać tylko cyfry, spacje i znak + na początku, np. +48 537 897 951.";
 export const ADDRESS_ERROR =
   "Adres musi zaczynać się od https:// albo być ścieżką na tej stronie (zaczynać się od /).";
 
@@ -35,12 +34,6 @@ type Link = {
   etykieta?: string | null;
 };
 
-export function isSafePhone(value: string): boolean {
-  if (!/^\+?[0-9 ]+$/.test(value)) return false;
-  const digits = value.replace(/\D/g, "").length;
-  return digits >= 6 && digits <= 15;
-}
-
 export function isSafeBarAddress(value: string): boolean {
   return isSafeUrl(value) && (value.startsWith("/") || /^https:\/\//i.test(value));
 }
@@ -49,7 +42,7 @@ const LINK_FIELD: Record<LinkKind, keyof Link | null> = {
   brak: null,
   podstrona: "sciezka",
   oferta: "oferta",
-  telefon: "url",
+  telefon: null,
   adres: "url",
 };
 
@@ -67,9 +60,7 @@ export function sanitizeLinkValue(
 
   const url = typeof clean.url === "string" ? clean.url : "";
   if (url) {
-    const error =
-      kind === "telefon" ? (isSafePhone(url) ? null : PHONE_ERROR) : isSafeBarAddress(url) ? null : ADDRESS_ERROR;
-    if (error) throw new ValidationError({ errors: [{ path, message: error }] });
+    if (!isSafeBarAddress(url)) throw new ValidationError({ errors: [{ path, message: ADDRESS_ERROR }] });
   }
   return clean;
 }
@@ -85,10 +76,9 @@ export const sanitizeLinkHook =
 type LinkSibling = { rodzaj?: LinkKind | null } | undefined;
 
 const requiredForKind =
-  (kind: LinkKind | LinkKind[], message: string) =>
+  (kind: LinkKind, message: string) =>
   (value: unknown, { siblingData }: { siblingData: LinkSibling }) => {
-    const kinds = Array.isArray(kind) ? kind : [kind];
-    if (!siblingData?.rodzaj || !kinds.includes(siblingData.rodzaj)) return true;
+    if (siblingData?.rodzaj !== kind) return true;
     const empty = value == null || value === "" || (Array.isArray(value) && value.length === 0);
     return empty ? message : true;
   };
@@ -130,7 +120,10 @@ export function linkField({ name = "link", label, required = false, withLabel = 
         defaultValue: required ? "podstrona" : "brak",
         required: true,
         options: kinds,
-        admin: { layout: "horizontal" },
+        admin: {
+          layout: "horizontal",
+          description: "„Telefon do studia”: Numer weźmiemy z Danych firmy, nie trzeba go wpisywać.",
+        },
       },
       {
         name: "sciezka",
@@ -154,13 +147,12 @@ export function linkField({ name = "link", label, required = false, withLabel = 
       {
         name: "url",
         type: "text",
-        label: "Numer telefonu albo adres",
+        label: "Adres",
         maxLength: 300,
-        validate: requiredForKind(["telefon", "adres"], "Wpisz numer telefonu albo adres."),
+        validate: requiredForKind("adres", "Wpisz adres."),
         admin: {
-          description:
-            "Telefon: same cyfry, spacje i + na początku, np. +48 537 897 951. Adres: pełny, zaczynający się od https://, albo ścieżka na stronie, np. /voucher.",
-          condition: (_, sibling) => sibling?.rodzaj === "telefon" || sibling?.rodzaj === "adres",
+          description: "Do 300 znaków. Pełny, zaczynający się od https://, albo ścieżka na stronie, np. /voucher.",
+          condition: (_, sibling) => sibling?.rodzaj === "adres",
         },
       },
       ...(withLabel

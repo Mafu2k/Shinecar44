@@ -12,6 +12,19 @@ export const VOUCHER = {
   insideCaption: "Wnętrze vouchera: numer, data ważności, imię i nazwisko oraz nazwa usługi lub kwota.",
   orderMessage: "Dzień dobry, chcę zamówić voucher podarunkowy.",
   shopHint: "Voucher na 100, 150 lub 200 zł kupisz też od ręki w naszym sklepie internetowym.",
-  cover: { src: "/zdjecia/voucher-okladka.webp", width: 1000, height: 933 },
-  inside: { src: "/zdjecia/voucher-srodek.webp", width: 1800, height: 777 },
+  heading: "Prezent dla kogoś, kto kocha swoje auto",
+  homeTitle: "Podaruj detailing",
+  cover: {
+    src: "/zdjecia/voucher-okladka.webp",
+    width: 1000,
+    height: 933,
+    alt: "Okładka vouchera SHINE CAR 44 z logo na czarnym tle",
+    offerAlt: "Okładka vouchera podarunkowego SHINE CAR 44",
+  },
+  inside: {
+    src: "/zdjecia/voucher-srodek.webp",
+    width: 1800,
+    height: 777,
+    alt: "Rozłożony voucher z polami na numer, datę ważności, dane obdarowanego i nazwę usługi",
+  },
 } as const;
