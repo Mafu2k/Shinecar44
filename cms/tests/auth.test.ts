@@ -18,7 +18,7 @@ import { getTestPayload } from "./helpers";
 const OWNER_PASSWORD = "Kr0kodyl-na-felgach!";
 const EDITOR_PASSWORD = "Pianka-aktywna-na-szyby-7";
 const SITE_PASSWORD = "Odkurzacz-z-turbina-i-wosk-9";
-const FORGOT_MESSAGE = "Poproś właściciela o zresetowanie hasła.";
+const FORGOT_MESSAGE = "Hasła nie da się tu zresetować. Skontaktuj się z osobą, która założyła Ci konto.";
 const RATE_LIMIT_MESSAGE = "Za dużo prób logowania. Spróbuj za kilka minut.";
 
 let ipCounter = 0;

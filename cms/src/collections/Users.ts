@@ -45,7 +45,7 @@ const validatePassword: CollectionBeforeValidateHook = ({ data, originalDoc, req
   return data;
 };
 
-export const FIRST_OWNER_MESSAGE = "Pierwsze konto może założyć tylko właściciel wskazany w konfiguracji.";
+export const FIRST_OWNER_MESSAGE = "Pierwsze konto może założyć tylko osoba wskazana w konfiguracji.";
 
 const normalizeEmail = (value: unknown) => (typeof value === "string" ? value.trim().toLowerCase() : "");
 
@@ -86,7 +86,7 @@ const apiKeyOnlyForSite: CollectionBeforeChangeHook = ({ data, originalDoc, req 
   return { ...data, enableAPIKey: false, apiKey: null, apiKeyIndex: null };
 };
 
-export const LAST_OWNER_MESSAGE = "Nie można usunąć ani zmienić roli ostatniego właściciela.";
+export const LAST_OWNER_MESSAGE = "Musi zostać co najmniej jedno konto, które zarządza kontami. Najpierw nadaj tę rolę innej osobie.";
 
 type Req = Parameters<CollectionBeforeChangeHook>[0]["req"];
 
@@ -153,7 +153,7 @@ const guardAuthOperations: CollectionBeforeOperationHook = async ({ args, operat
     await checkLoginRateLimit(req.payload, clientIp(req.headers), new Date());
   }
   if (operation === "forgotPassword") {
-    throw new APIError("Poproś właściciela o zresetowanie hasła.", 403, null, true);
+    throw new APIError("Hasła nie da się tu zresetować. Skontaktuj się z osobą, która założyła Ci konto.", 403, null, true);
   }
   if (operation === "resetPassword") {
     const password: unknown = args.data?.password;
