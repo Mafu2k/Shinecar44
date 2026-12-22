@@ -17,7 +17,7 @@ export const GUIDE_SECTIONS: Section[] = [
       "Wpisz 6 cyfr, które pokazuje aplikacja. Po szóstej cyfrze panel sam przejdzie dalej.",
       "Przy każdym następnym logowaniu po haśle wpisz aktualne 6 cyfr z aplikacji. Cyfry zmieniają się co pół minuty.",
     ],
-    note: "Po 5 błędnych próbach konto blokuje się na 15 minut. Jeśli nie pamiętasz hasła albo masz nowy telefon, napisz do właściciela. Po 8 godzinach bez używania panel wylogowuje się sam.",
+    note: "Po 5 błędnych próbach konto blokuje się na 15 minut. Po 8 godzinach bez używania panel wylogowuje się sam.",
     shots: [
       {
         file: "logowanie",
@@ -194,9 +194,9 @@ export const GUIDE_SECTIONS: Section[] = [
   },
   {
     id: "dane-firmy",
-    title: "Dane firmy (tylko właściciel)",
+    title: "Dane firmy",
     steps: [
-      "Na pulpicie kliknij „Dane firmy”. Ten kafelek widzi tylko właściciel, pozostali mogą dane tylko przeczytać w menu.",
+      "Na pulpicie kliknij „Dane firmy”. Jeśli nie widzisz tego kafelka, dane możesz tylko przeczytać w menu.",
       "Popraw telefon, e-mail, adres, godziny otwarcia albo adresy profili w mediach społecznościowych.",
       "Kliknij „Zapisz”. Tu nie ma szkicu, więc zmiana od razu trafia na stronę.",
     ],
@@ -218,7 +218,6 @@ export const GUIDE_SECTIONS: Section[] = [
       "Zdjęcie nie chce się wgrać: wybierz plik JPG, PNG albo WebP.",
       "Na stronie widać nieopublikowane zmiany, a na dole ekranu czerwony napis „Podgląd szkicu.”: po podglądzie ten telefon albo ta przeglądarka dalej pokazuje szkice. Kliknij w tym napisie „Zakończ podgląd” albo zamknij przeglądarkę. Klienci szkiców nie widzą.",
       "Panel się nie otwiera: strona dla klientów działa dalej i pokazuje ostatnią opublikowaną treść. Spróbuj ponownie za kilka minut.",
-      "Jeśli problem nie znika, napisz albo zadzwoń do właściciela. Opisz, co klikasz, i prześlij zrzut ekranu.",
     ],
     shots: [
       {
