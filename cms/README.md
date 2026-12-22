@@ -289,6 +289,8 @@ Uruchom go po udanym wdrożeniu panelu i po założeniu konta właściciela, z k
    rm .env.produkcja
    ```
 
+Bez komputera z repozytorium seed można uruchomić przy wdrożeniu: w projekcie panelu ustaw zmienną `SEED_PRZY_WDROZENIU` na `1` (środowisko Production) i wdróż panel ponownie. Budowanie po migracjach uruchomi seed w trybie produkcyjnym, z tymi samymi zmiennymi co panel. Z `SEED_SITE_API_KEY` w projekcie seed założy też konto `strona` (gdy jest już konto właściciela). Po udanym wdrożeniu usuń `SEED_PRZY_WDROZENIU` i `SEED_SITE_API_KEY`, żeby kolejne wdrożenia go nie powtarzały.
+
 `NODE_ENV=production` jest konieczne. Bez niego Payload przed seedem sam przerabia tabele w trybie deweloperskim i następne wdrożenie zatrzyma się na pytaniu o migracje. `BLOB_READ_WRITE_TOKEN` też jest konieczny, inaczej zdjęcia trafią na dysk komputera zamiast do magazynu i na stronie ich nie będzie. Puste `TOTP_DISABLED`, `SEED_SITE_API_KEY` i `SNAPSHOT_LOCAL_DIR` sprawiają, że wartości z lokalnego `cms/.env` nie trafią na produkcję.
 
 ### Lista dla właściciela po wdrożeniu

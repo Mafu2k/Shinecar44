@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --port 3100",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "vercel-build": "npm run migrate && npm run build",
+    "vercel-build": "npm run migrate && npm run seed:wdrozenie && npm run build",
+    "seed:wdrozenie": "if [ \"$SEED_PRZY_WDROZENIU\" = \"1\" ]; then cross-env NODE_ENV=production TOTP_DISABLED= SNAPSHOT_LOCAL_DIR= npm run seed; fi",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start --port 3100",
     "test": "vitest run",
     "e2e": "playwright test --trace off",

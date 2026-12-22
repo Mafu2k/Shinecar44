@@ -125,8 +125,18 @@ describe("wdrożenie na Vercelu uruchamia migracje", () => {
     const vercel = read("vercel.json") as { buildCommand?: string; ignoreCommand?: string };
     const scripts = (read("package.json") as { scripts: Record<string, string> }).scripts;
     expect(vercel.buildCommand).toBe("npm run vercel-build");
-    expect(scripts["vercel-build"]).toBe("npm run migrate && npm run build");
+    expect(scripts["vercel-build"]).toBe("npm run migrate && npm run seed:wdrozenie && npm run build");
     expect(scripts.migrate).toMatch(/TOTP_DISABLED= payload migrate$/);
+  });
+
+  it("seed przy wdrożeniu działa tylko na żądanie i zawsze w trybie produkcyjnym", () => {
+    const scripts = (read("package.json") as { scripts: Record<string, string> }).scripts;
+    const seed = scripts["seed:wdrozenie"];
+    expect(seed).toMatch(/^if \[ "\$SEED_PRZY_WDROZENIU" = "1" \]; then /);
+    expect(seed).toContain("NODE_ENV=production");
+    expect(seed).toContain("TOTP_DISABLED= ");
+    expect(seed).toContain("SNAPSHOT_LOCAL_DIR= ");
+    expect(seed).toMatch(/npm run seed; fi$/);
   });
 
   it("wdrożenia podglądowe panelu są pomijane, żeby nie migrowały bazy produkcyjnej", () => {
