@@ -8,19 +8,19 @@ const req = (path: string) => new NextRequest(`http://localhost:3100${path}`);
 describe("proxy", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it.each(["/", "/admin", "/admin/login", "/xyz", "/api", "/studio-lokalnyX"])(
+  it.each(["/", "/admin", "/admin/login", "/xyz", "/api", "/studio-lokalnyX", "/_vercel/inne"])(
     "zwraca 404 dla %s",
     (path) => {
       expect(proxy(req(path)).status).toBe(404);
     },
   );
 
-  it.each(["/studio-lokalny", "/studio-lokalny/login", "/api/uzytkownicy", "/_next/static/x.js"])(
+  it.each(["/studio-lokalny", "/studio-lokalny/login", "/api/uzytkownicy", "/_next/static/x.js", "/_vercel/insights/script.js"])(
     "przepuszcza %s",
     (path) => {
       const res = proxy(req(path));
       expect(res.status).toBe(200);
-      if (!path.startsWith("/_next/")) {
+      if (!path.startsWith("/_next/") && !path.startsWith("/_vercel/")) {
         expect(res.headers.get("x-pathname")).toBe(path);
         expect(res.headers.get("x-middleware-request-x-pathname")).toBe(path);
       }
