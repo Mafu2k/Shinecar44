@@ -131,7 +131,7 @@ export default buildConfig({
     ],
   }),
   db: postgresAdapter({
-    pool: { connectionString: requiredEnv("DATABASE_URI") },
+    pool: { connectionString: process.env.DATABASE_URI || requiredEnv("DATABASE_URL") },
     prodMigrations: migrations,
   }),
   typescript: { outputFile: "src/payload-types.ts", autoGenerate: false },

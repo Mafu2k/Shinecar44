@@ -72,7 +72,7 @@ W ustawieniach projektu, w zakładce Environment Variables, dodaj dla środowisk
 
 | Zmienna | Wartość |
 | --- | --- |
-| `DATABASE_URI` | adres połączenia z Neon (krok 2) |
+| `DATABASE_URI` | adres połączenia z Neon (krok 2); bez niej panel użyje `DATABASE_URL`, którą ustawia integracja Neon |
 | `PAYLOAD_SECRET` | wygenerowany w kroku 3 |
 | `FIRST_OWNER_EMAIL` | Twój adres e-mail (konto właściciela, krok 5) |
 | `PANEL_PATH` | ścieżka z tego kroku |
