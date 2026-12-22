@@ -7,6 +7,7 @@ import * as migration_20261222_105216_strony_tresci from './20261222_105216_stro
 import * as migration_20261222_110812_podstrony_uslug from './20261222_110812_podstrony_uslug';
 import * as migration_20261222_112358_seo_stron from './20261222_112358_seo_stron';
 import * as migration_20261222_114926_podglad_autozapis from './20261222_114926_podglad_autozapis';
+import * as migration_20261222_223244_ostatnie_logowanie from './20261222_223244_ostatnie_logowanie';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261222_114926_podglad_autozapis.up,
     down: migration_20261222_114926_podglad_autozapis.down,
-    name: '20261222_114926_podglad_autozapis'
+    name: '20261222_114926_podglad_autozapis',
+  },
+  {
+    up: migration_20261222_223244_ostatnie_logowanie.up,
+    down: migration_20261222_223244_ostatnie_logowanie.down,
+    name: '20261222_223244_ostatnie_logowanie'
   },
 ];

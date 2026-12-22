@@ -152,6 +152,10 @@ export interface User {
    * Właściciel zarządza kontami. Redaktor zmienia treści. Konto strony służy stronie do odczytu opublikowanych treści, a konto podglądu do pokazywania szkiców w podglądzie na żywo.
    */
   rola: 'wlasciciel' | 'redaktor' | 'strona' | 'podglad';
+  /**
+   * Zapisuje się samo przy każdym udanym zalogowaniu.
+   */
+  ostatnieLogowanie?: string | null;
   totpSecret?: string | null;
   hasTotp?: boolean | null;
   updatedAt: string;
@@ -743,6 +747,7 @@ export interface PayloadMigration {
 export interface UzytkownicySelect<T extends boolean = true> {
   imie?: T;
   rola?: T;
+  ostatnieLogowanie?: T;
   totpSecret?: T;
   hasTotp?: T;
   updatedAt?: T;

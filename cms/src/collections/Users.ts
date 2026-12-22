@@ -2,6 +2,7 @@ import {
   APIError,
   ValidationError,
   type Access,
+  type CollectionAfterLoginHook,
   type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
   type CollectionBeforeOperationHook,
@@ -14,6 +15,7 @@ import { API_KEY_ROLES, hasApiKeyRole, isOwner, type Role } from "../access";
 import { checkLoginRateLimit, clientIp } from "../security/login-rate-limit";
 import { validateStrongPassword } from "../security/password";
 import { newDocLabel } from "../fields/admin-labels";
+import { DATE_TIME_PICKER } from "../fields/date";
 
 export const USERS_SLUG = "uzytkownicy";
 
@@ -84,6 +86,16 @@ const apiKeyOnlyForSite: CollectionBeforeChangeHook = ({ data, originalDoc, req 
     );
   }
   return { ...data, enableAPIKey: false, apiKey: null, apiKeyIndex: null };
+};
+
+const recordLastLogin: CollectionAfterLoginHook = async ({ req, user }) => {
+  await req.payload.update({
+    collection: USERS_SLUG,
+    id: user.id,
+    data: { ostatnieLogowanie: new Date().toISOString() },
+    overrideAccess: true,
+    req,
+  });
 };
 
 export const LAST_OWNER_MESSAGE = "Musi zostać co najmniej jedno konto, które zarządza kontami. Najpierw nadaj tę rolę innej osobie.";
@@ -172,7 +184,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: "email",
     components: { edit: { beforeDocumentControls: newDocLabel("Nowy użytkownik") } },
-    defaultColumns: ["email", "imie", "rola"],
+    defaultColumns: ["email", "imie", "rola", "ostatnieLogowanie"],
   },
   auth: {
     maxLoginAttempts: 5,
@@ -197,6 +209,7 @@ export const Users: CollectionConfig = {
     beforeValidate: [validatePassword],
     beforeChange: [firstUserIsOwner, apiKeyOnlyForSite, keepLastOwner],
     beforeDelete: [keepLastOwnerOnDelete],
+    afterLogin: [recordLastLogin],
   },
   fields: [
     { name: "email", type: "email", access: { update: ownerField } },
@@ -223,6 +236,18 @@ export const Users: CollectionConfig = {
       admin: {
         description:
           "Właściciel zarządza kontami. Redaktor zmienia treści. Konto strony służy stronie do odczytu opublikowanych treści, a konto podglądu do pokazywania szkiców w podglądzie na żywo.",
+      },
+    },
+    {
+      name: "ostatnieLogowanie",
+      label: "Ostatnie logowanie",
+      type: "date",
+      access: { create: () => false, update: () => false },
+      admin: {
+        readOnly: true,
+        position: "sidebar",
+        date: DATE_TIME_PICKER,
+        description: "Zapisuje się samo przy każdym udanym zalogowaniu.",
       },
     },
   ],
